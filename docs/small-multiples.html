@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Washington Food Insecurity: All Counties</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #4A4A4A; margin: 0; background: #fff; }
+  header { border-top: 6px solid #F47920; padding: 20px 24px 6px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; color: #222; }
+  .sub { margin: 0 0 8px; font-size: 14px; max-width: 900px; }
+  .nav { margin: 0 0 10px; font-size: 14px; }
+  .nav a { color: #1F3A5F; font-weight: bold; }
+  .key { display: flex; gap: 22px; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+  .key span.sw { display: inline-block; width: 26px; height: 0; margin-right: 6px; vertical-align: middle; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 12px; }
+  .card { border: 1px solid #eee; border-radius: 6px; padding: 6px 6px 0; cursor: pointer; background: #fff; outline: none; }
+  .card:hover, .card:focus, .card.active { border-color: #F47920; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .card h3 { margin: 0; font-size: 13px; color: #1F3A5F; }
+  .mini { height: 140px; }
+  .note { font-size: 13px; margin: 22px 0 0; max-width: 950px; }
+  #panel { position: fixed; z-index: 20; display: none; width: 590px; max-width: calc(100vw - 16px); background: #fff;
+           border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.28); padding: 12px 14px 12px; box-sizing: border-box; }
+  #panel h2 { margin: 0 28px 2px 0; font-size: 18px; color: #1F3A5F; }
+  #panel .close { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 22px; line-height: 1;
+                  cursor: pointer; color: #666; display: none; }
+  #panel.pinned .close { display: block; }
+  #panel .hint { font-size: 11px; color: #888; margin: 0 0 4px; }
+  #summary { font-size: 14px; margin: 4px 0 2px; }
+  #big { width: 100%; height: 290px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 4px; }
+  th, td { padding: 4px 3px; text-align: right; border-top: 1px solid #eee; }
+  th:first-child, td:first-child { text-align: left; font-weight: bold; white-space: nowrap; }
+  thead th { border-top: 0; color: #222; }
+  .above { color: #B8500A; font-weight: bold; }
+  .below { color: #1F3A5F; font-weight: bold; }
+</style></head>
+<body>
+<header>
+  <h1>Overall Food Insecurity Rate: All Washington Counties</h1>
+  <p class="sub">Hover over a county to enlarge it, or click to keep it open (press Esc or click outside to close).
+     The enlarged view shows how far each year sits above or below Washington statewide.</p>
+  <p class="nav"><a href="index.html">&larr; Back to the County Explorer</a></p>
+  <div class="key">
+    <div><span class="sw" style="border-top:3px solid #F47920"></span>County</div>
+    <div><span class="sw" style="border-top:2px dashed #7A7A7A"></span>Washington statewide</div>
+  </div>
+</header>
+<main>
+  <div id="grid"></div>
+  <p class="note">Labels show each county's 2018 and 2024 rates. All panels share the same scale. Difference = county rate minus
+     the Washington statewide rate, in percentage points (pts). Counties with small populations (e.g., Garfield, Wahkiakum,
+     Columbia) can swing more from year to year.</p>
+</main>
+<div id="panel" role="dialog" aria-label="County detail">
+  <button class="close" aria-label="Close">&times;</button>
+  <h2 id="ptitle"></h2>
+  <div id="summary"></div>
+  <div id="big"></div>
+  <div id="tbl"></div>
+  <p class="hint" id="hint">Click the county to keep this open.</p>
+</div>
+<script>
+(function () {
+  const DATA = [{"County":"Adams County","Year":2018,"FI_Rate":13.1,"Persons":2540},{"County":"Adams County","Year":2019,"FI_Rate":13.3,"Persons":2610},{"County":"Adams County","Year":2020,"FI_Rate":12.2,"Persons":2390},{"County":"Adams County","Year":2021,"FI_Rate":10.8,"Persons":2190},{"County":"Adams County","Year":2022,"FI_Rate":15.7,"Persons":3230},{"County":"Adams County","Year":2023,"FI_Rate":15.8,"Persons":3270},{"County":"Adams County","Year":2024,"FI_Rate":20.8,"Persons":4330},{"County":"Asotin County","Year":2018,"FI_Rate":13.2,"Persons":2950},{"County":"Asotin County","Year":2019,"FI_Rate":12.8,"Persons":2880},{"County":"Asotin County","Year":2020,"FI_Rate":11.3,"Persons":2550},{"County":"Asotin County","Year":2021,"FI_Rate":10.0,"Persons":2230},{"County":"Asotin County","Year":2022,"FI_Rate":14.6,"Persons":3260},{"County":"Asotin County","Year":2023,"FI_Rate":15.2,"Persons":3400},{"County":"Asotin County","Year":2024,"FI_Rate":15.9,"Persons":3570},{"County":"Benton County","Year":2018,"FI_Rate":11.4,"Persons":22120},{"County":"Benton County","Year":2019,"FI_Rate":10.9,"Persons":21470},{"County":"Benton County","Year":2020,"FI_Rate":9.8,"Persons":19680},{"County":"Benton County","Year":2021,"FI_Rate":8.9,"Persons":18150},{"County":"Benton County","Year":2022,"FI_Rate":12.4,"Persons":25810},{"County":"Benton County","Year":2023,"FI_Rate":13.5,"Persons":28370},{"County":"Benton County","Year":2024,"FI_Rate":15.8,"Persons":33740},{"County":"Chelan County","Year":2018,"FI_Rate":10.7,"Persons":8110},{"County":"Chelan County","Year":2019,"FI_Rate":11.4,"Persons":8690},{"County":"Chelan County","Year":2020,"FI_Rate":11.0,"Persons":8410},{"County":"Chelan County","Year":2021,"FI_Rate":9.9,"Persons":7750},{"County":"Chelan County","Year":2022,"FI_Rate":13.0,"Persons":10320},{"County":"Chelan County","Year":2023,"FI_Rate":14.0,"Persons":11090},{"County":"Chelan County","Year":2024,"FI_Rate":16.1,"Persons":12940},{"County":"Clallam County","Year":2018,"FI_Rate":14.7,"Persons":10970},{"County":"Clallam County","Year":2019,"FI_Rate":14.6,"Persons":11000},{"County":"Clallam County","Year":2020,"FI_Rate":13.8,"Persons":10580},{"County":"Clallam County","Year":2021,"FI_Rate":11.3,"Persons":8630},{"County":"Clallam County","Year":2022,"FI_Rate":14.0,"Persons":10800},{"County":"Clallam County","Year":2023,"FI_Rate":14.8,"Persons":11480},{"County":"Clallam County","Year":2024,"FI_Rate":15.5,"Persons":12100},{"County":"Clark County","Year":2018,"FI_Rate":10.4,"Persons":48480},{"County":"Clark County","Year":2019,"FI_Rate":10.2,"Persons":48070},{"County":"Clark County","Year":2020,"FI_Rate":9.9,"Persons":47630},{"County":"Clark County","Year":2021,"FI_Rate":8.4,"Persons":41880},{"County":"Clark County","Year":2022,"FI_Rate":11.3,"Persons":56930},{"County":"Clark County","Year":2023,"FI_Rate":12.3,"Persons":62610},{"County":"Clark County","Year":2024,"FI_Rate":13.1,"Persons":67880},{"County":"Columbia County","Year":2018,"FI_Rate":14.2,"Persons":570},{"County":"Columbia County","Year":2019,"FI_Rate":14.1,"Persons":560},{"County":"Columbia County","Year":2020,"FI_Rate":10.1,"Persons":410},{"County":"Columbia County","Year":2021,"FI_Rate":9.8,"Persons":390},{"County":"Columbia County","Year":2022,"FI_Rate":13.8,"Persons":550},{"County":"Columbia County","Year":2023,"FI_Rate":13.5,"Persons":540},{"County":"Columbia County","Year":2024,"FI_Rate":13.8,"Persons":560},{"County":"Cowlitz County","Year":2018,"FI_Rate":14.9,"Persons":15700},{"County":"Cowlitz County","Year":2019,"FI_Rate":14.5,"Persons":15510},{"County":"Cowlitz County","Year":2020,"FI_Rate":13.5,"Persons":14600},{"County":"Cowlitz County","Year":2021,"FI_Rate":11.7,"Persons":12760},{"County":"Cowlitz County","Year":2022,"FI_Rate":14.4,"Persons":15890},{"County":"Cowlitz County","Year":2023,"FI_Rate":15.7,"Persons":17540},{"County":"Cowlitz County","Year":2024,"FI_Rate":16.9,"Persons":18990},{"County":"Douglas County","Year":2018,"FI_Rate":12.1,"Persons":5020},{"County":"Douglas County","Year":2019,"FI_Rate":11.6,"Persons":4890},{"County":"Douglas County","Year":2020,"FI_Rate":10.9,"Persons":4640},{"County":"Douglas County","Year":2021,"FI_Rate":9.4,"Persons":4010},{"County":"Douglas County","Year":2022,"FI_Rate":12.5,"Persons":5400},{"County":"Douglas County","Year":2023,"FI_Rate":13.2,"Persons":5780},{"County":"Douglas County","Year":2024,"FI_Rate":16.4,"Persons":7270},{"County":"Ferry County","Year":2018,"FI_Rate":19.5,"Persons":1480},{"County":"Ferry County","Year":2019,"FI_Rate":19.2,"Persons":1460},{"County":"Ferry County","Year":2020,"FI_Rate":17.3,"Persons":1320},{"County":"Ferry County","Year":2021,"FI_Rate":15.0,"Persons":1080},{"County":"Ferry County","Year":2022,"FI_Rate":18.6,"Persons":1350},{"County":"Ferry County","Year":2023,"FI_Rate":18.8,"Persons":1380},{"County":"Ferry County","Year":2024,"FI_Rate":18.1,"Persons":1330},{"County":"Franklin County","Year":2018,"FI_Rate":10.5,"Persons":9550},{"County":"Franklin County","Year":2019,"FI_Rate":10.2,"Persons":9420},{"County":"Franklin County","Year":2020,"FI_Rate":9.7,"Persons":9120},{"County":"Franklin County","Year":2021,"FI_Rate":9.2,"Persons":8790},{"County":"Franklin County","Year":2022,"FI_Rate":13.4,"Persons":12930},{"County":"Franklin County","Year":2023,"FI_Rate":14.1,"Persons":13790},{"County":"Franklin County","Year":2024,"FI_Rate":17.5,"Persons":17310},{"County":"Garfield County","Year":2018,"FI_Rate":13.3,"Persons":300},{"County":"Garfield County","Year":2019,"FI_Rate":12.9,"Persons":290},{"County":"Garfield County","Year":2020,"FI_Rate":11.7,"Persons":260},{"County":"Garfield County","Year":2021,"FI_Rate":10.7,"Persons":240},{"County":"Garfield County","Year":2022,"FI_Rate":15.2,"Persons":350},{"County":"Garfield County","Year":2023,"FI_Rate":15.5,"Persons":360},{"County":"Garfield County","Year":2024,"FI_Rate":16.3,"Persons":380},{"County":"Grant County","Year":2018,"FI_Rate":11.6,"Persons":10990},{"County":"Grant County","Year":2019,"FI_Rate":12.1,"Persons":11510},{"County":"Grant County","Year":2020,"FI_Rate":10.9,"Persons":10530},{"County":"Grant County","Year":2021,"FI_Rate":9.7,"Persons":9530},{"County":"Grant County","Year":2022,"FI_Rate":14.5,"Persons":14400},{"County":"Grant County","Year":2023,"FI_Rate":15.4,"Persons":15500},{"County":"Grant County","Year":2024,"FI_Rate":19.5,"Persons":19820},{"County":"Grays Harbor County","Year":2018,"FI_Rate":15.1,"Persons":10860},{"County":"Grays Harbor County","Year":2019,"FI_Rate":14.7,"Persons":10680},{"County":"Grays Harbor County","Year":2020,"FI_Rate":14.8,"Persons":10950},{"County":"Grays Harbor County","Year":2021,"FI_Rate":13.1,"Persons":9770},{"County":"Grays Harbor County","Year":2022,"FI_Rate":15.9,"Persons":12020},{"County":"Grays Harbor County","Year":2023,"FI_Rate":16.5,"Persons":12630},{"County":"Grays Harbor County","Year":2024,"FI_Rate":18.4,"Persons":14140},{"County":"Island County","Year":2018,"FI_Rate":11.2,"Persons":9100},{"County":"Island County","Year":2019,"FI_Rate":10.4,"Persons":8580},{"County":"Island County","Year":2020,"FI_Rate":9.8,"Persons":8290},{"County":"Island County","Year":2021,"FI_Rate":8.2,"Persons":7040},{"County":"Island County","Year":2022,"FI_Rate":10.9,"Persons":9460},{"County":"Island County","Year":2023,"FI_Rate":11.9,"Persons":10320},{"County":"Island County","Year":2024,"FI_Rate":13.0,"Persons":11290},{"County":"Jefferson County","Year":2018,"FI_Rate":13.3,"Persons":4110},{"County":"Jefferson County","Year":2019,"FI_Rate":13.2,"Persons":4120},{"County":"Jefferson County","Year":2020,"FI_Rate":13.0,"Persons":4130},{"County":"Jefferson County","Year":2021,"FI_Rate":11.3,"Persons":3680},{"County":"Jefferson County","Year":2022,"FI_Rate":14.3,"Persons":4740},{"County":"Jefferson County","Year":2023,"FI_Rate":14.6,"Persons":4870},{"County":"Jefferson County","Year":2024,"FI_Rate":14.9,"Persons":5000},{"County":"King County","Year":2018,"FI_Rate":9.5,"Persons":204850},{"County":"King County","Year":2019,"FI_Rate":8.7,"Persons":190320},{"County":"King County","Year":2020,"FI_Rate":8.9,"Persons":197210},{"County":"King County","Year":2021,"FI_Rate":7.3,"Persons":164250},{"County":"King County","Year":2022,"FI_Rate":9.7,"Persons":219150},{"County":"King County","Year":2023,"FI_Rate":11.5,"Persons":259730},{"County":"King County","Year":2024,"FI_Rate":12.5,"Persons":286440},{"County":"Kitsap County","Year":2018,"FI_Rate":11.2,"Persons":29320},{"County":"Kitsap County","Year":2019,"FI_Rate":10.4,"Persons":27730},{"County":"Kitsap County","Year":2020,"FI_Rate":9.7,"Persons":26220},{"County":"Kitsap County","Year":2021,"FI_Rate":8.2,"Persons":22280},{"County":"Kitsap County","Year":2022,"FI_Rate":11.2,"Persons":30890},{"County":"Kitsap County","Year":2023,"FI_Rate":12.2,"Persons":33610},{"County":"Kitsap County","Year":2024,"FI_Rate":12.8,"Persons":35610},{"County":"Kittitas County","Year":2018,"FI_Rate":12.5,"Persons":5610},{"County":"Kittitas County","Year":2019,"FI_Rate":12.3,"Persons":5640},{"County":"Kittitas County","Year":2020,"FI_Rate":11.7,"Persons":5520},{"County":"Kittitas County","Year":2021,"FI_Rate":9.6,"Persons":4230},{"County":"Kittitas County","Year":2022,"FI_Rate":12.8,"Persons":5700},{"County":"Kittitas County","Year":2023,"FI_Rate":14.3,"Persons":6400},{"County":"Kittitas County","Year":2024,"FI_Rate":16.0,"Persons":7530},{"County":"Klickitat County","Year":2018,"FI_Rate":13.9,"Persons":2970},{"County":"Klickitat County","Year":2019,"FI_Rate":13.9,"Persons":3020},{"County":"Klickitat County","Year":2020,"FI_Rate":12.3,"Persons":2720},{"County":"Klickitat County","Year":2021,"FI_Rate":10.8,"Persons":2440},{"County":"Klickitat County","Year":2022,"FI_Rate":14.1,"Persons":3200},{"County":"Klickitat County","Year":2023,"FI_Rate":14.6,"Persons":3370},{"County":"Klickitat County","Year":2024,"FI_Rate":16.0,"Persons":3750},{"County":"Lewis County","Year":2018,"FI_Rate":14.4,"Persons":11060},{"County":"Lewis County","Year":2019,"FI_Rate":13.6,"Persons":10600},{"County":"Lewis County","Year":2020,"FI_Rate":13.0,"Persons":10330},{"County":"Lewis County","Year":2021,"FI_Rate":11.2,"Persons":9100},{"County":"Lewis County","Year":2022,"FI_Rate":14.2,"Persons":11770},{"County":"Lewis County","Year":2023,"FI_Rate":15.3,"Persons":12840},{"County":"Lewis County","Year":2024,"FI_Rate":16.1,"Persons":13720},{"County":"Lincoln County","Year":2018,"FI_Rate":12.8,"Persons":1340},{"County":"Lincoln County","Year":2019,"FI_Rate":12.6,"Persons":1340},{"County":"Lincoln County","Year":2020,"FI_Rate":11.2,"Persons":1200},{"County":"Lincoln County","Year":2021,"FI_Rate":10.0,"Persons":1080},{"County":"Lincoln County","Year":2022,"FI_Rate":14.0,"Persons":1540},{"County":"Lincoln County","Year":2023,"FI_Rate":14.3,"Persons":1610},{"County":"Lincoln County","Year":2024,"FI_Rate":15.6,"Persons":1790},{"County":"Mason County","Year":2018,"FI_Rate":14.1,"Persons":8860},{"County":"Mason County","Year":2019,"FI_Rate":13.3,"Persons":8470},{"County":"Mason County","Year":2020,"FI_Rate":12.6,"Persons":8250},{"County":"Mason County","Year":2021,"FI_Rate":10.9,"Persons":7110},{"County":"Mason County","Year":2022,"FI_Rate":14.1,"Persons":9340},{"County":"Mason County","Year":2023,"FI_Rate":14.5,"Persons":9720},{"County":"Mason County","Year":2024,"FI_Rate":15.2,"Persons":10320},{"County":"Okanogan County","Year":2018,"FI_Rate":15.5,"Persons":6440},{"County":"Okanogan County","Year":2019,"FI_Rate":15.4,"Persons":6450},{"County":"Okanogan County","Year":2020,"FI_Rate":15.2,"Persons":6390},{"County":"Okanogan County","Year":2021,"FI_Rate":13.4,"Persons":5610},{"County":"Okanogan County","Year":2022,"FI_Rate":16.5,"Persons":6990},{"County":"Okanogan County","Year":2023,"FI_Rate":16.9,"Persons":7220},{"County":"Okanogan County","Year":2024,"FI_Rate":18.9,"Persons":8200},{"County":"Pacific County","Year":2018,"FI_Rate":16.6,"Persons":3530},{"County":"Pacific County","Year":2019,"FI_Rate":15.2,"Persons":3310},{"County":"Pacific County","Year":2020,"FI_Rate":14.2,"Persons":3140},{"County":"Pacific County","Year":2021,"FI_Rate":12.5,"Persons":2870},{"County":"Pacific County","Year":2022,"FI_Rate":15.6,"Persons":3640},{"County":"Pacific County","Year":2023,"FI_Rate":15.5,"Persons":3680},{"County":"Pacific County","Year":2024,"FI_Rate":16.4,"Persons":3930},{"County":"Pend Oreille County","Year":2018,"FI_Rate":14.7,"Persons":1940},{"County":"Pend Oreille County","Year":2019,"FI_Rate":14.0,"Persons":1870},{"County":"Pend Oreille County","Year":2020,"FI_Rate":12.4,"Persons":1680},{"County":"Pend Oreille County","Year":2021,"FI_Rate":11.3,"Persons":1500},{"County":"Pend Oreille County","Year":2022,"FI_Rate":15.4,"Persons":2090},{"County":"Pend Oreille County","Year":2023,"FI_Rate":16.1,"Persons":2230},{"County":"Pend Oreille County","Year":2024,"FI_Rate":16.1,"Persons":2270},{"County":"Pierce County","Year":2018,"FI_Rate":11.8,"Persons":101140},{"County":"Pierce County","Year":2019,"FI_Rate":10.9,"Persons":95250},{"County":"Pierce County","Year":2020,"FI_Rate":10.6,"Persons":94860},{"County":"Pierce County","Year":2021,"FI_Rate":8.4,"Persons":76060},{"County":"Pierce County","Year":2022,"FI_Rate":11.2,"Persons":102530},{"County":"Pierce County","Year":2023,"FI_Rate":12.5,"Persons":115750},{"County":"Pierce County","Year":2024,"FI_Rate":13.2,"Persons":122500},{"County":"San Juan County","Year":2018,"FI_Rate":10.5,"Persons":1730},{"County":"San Juan County","Year":2019,"FI_Rate":9.8,"Persons":1640},{"County":"San Juan County","Year":2020,"FI_Rate":9.8,"Persons":1670},{"County":"San Juan County","Year":2021,"FI_Rate":8.1,"Persons":1440},{"County":"San Juan County","Year":2022,"FI_Rate":11.2,"Persons":2020},{"County":"San Juan County","Year":2023,"FI_Rate":11.7,"Persons":2140},{"County":"San Juan County","Year":2024,"FI_Rate":12.3,"Persons":2280},{"County":"Skagit County","Year":2018,"FI_Rate":11.8,"Persons":14590},{"County":"Skagit County","Year":2019,"FI_Rate":11.3,"Persons":14190},{"County":"Skagit County","Year":2020,"FI_Rate":11.0,"Persons":14020},{"County":"Skagit County","Year":2021,"FI_Rate":9.4,"Persons":12090},{"County":"Skagit County","Year":2022,"FI_Rate":12.9,"Persons":16720},{"County":"Skagit County","Year":2023,"FI_Rate":13.7,"Persons":17810},{"County":"Skagit County","Year":2024,"FI_Rate":15.4,"Persons":20210},{"County":"Skamania County","Year":2018,"FI_Rate":12.4,"Persons":1440},{"County":"Skamania County","Year":2019,"FI_Rate":11.7,"Persons":1370},{"County":"Skamania County","Year":2020,"FI_Rate":10.8,"Persons":1280},{"County":"Skamania County","Year":2021,"FI_Rate":8.6,"Persons":1030},{"County":"Skamania County","Year":2022,"FI_Rate":11.1,"Persons":1340},{"County":"Skamania County","Year":2023,"FI_Rate":11.8,"Persons":1450},{"County":"Skamania County","Year":2024,"FI_Rate":11.6,"Persons":1430},{"County":"Snohomish County","Year":2018,"FI_Rate":9.3,"Persons":73010},{"County":"Snohomish County","Year":2019,"FI_Rate":8.4,"Persons":67180},{"County":"Snohomish County","Year":2020,"FI_Rate":8.9,"Persons":72540},{"County":"Snohomish County","Year":2021,"FI_Rate":7.2,"Persons":58670},{"County":"Snohomish County","Year":2022,"FI_Rate":9.7,"Persons":80340},{"County":"Snohomish County","Year":2023,"FI_Rate":11.2,"Persons":93890},{"County":"Snohomish County","Year":2024,"FI_Rate":12.2,"Persons":102790},{"County":"Spokane County","Year":2018,"FI_Rate":13.0,"Persons":64790},{"County":"Spokane County","Year":2019,"FI_Rate":12.8,"Persons":64810},{"County":"Spokane County","Year":2020,"FI_Rate":12.1,"Persons":62080},{"County":"Spokane County","Year":2021,"FI_Rate":10.1,"Persons":53630},{"County":"Spokane County","Year":2022,"FI_Rate":13.1,"Persons":70780},{"County":"Spokane County","Year":2023,"FI_Rate":14.1,"Persons":76740},{"County":"Spokane County","Year":2024,"FI_Rate":14.8,"Persons":81510},{"County":"Stevens County","Year":2018,"FI_Rate":14.8,"Persons":6550},{"County":"Stevens County","Year":2019,"FI_Rate":14.3,"Persons":6410},{"County":"Stevens County","Year":2020,"FI_Rate":13.0,"Persons":5870},{"County":"Stevens County","Year":2021,"FI_Rate":11.3,"Persons":5190},{"County":"Stevens County","Year":2022,"FI_Rate":14.8,"Persons":6900},{"County":"Stevens County","Year":2023,"FI_Rate":15.1,"Persons":7150},{"County":"Stevens County","Year":2024,"FI_Rate":14.7,"Persons":7060},{"County":"Thurston County","Year":2018,"FI_Rate":11.3,"Persons":30940},{"County":"Thurston County","Year":2019,"FI_Rate":10.9,"Persons":30360},{"County":"Thurston County","Year":2020,"FI_Rate":10.3,"Persons":29310},{"County":"Thurston County","Year":2021,"FI_Rate":8.5,"Persons":24750},{"County":"Thurston County","Year":2022,"FI_Rate":11.6,"Persons":34200},{"County":"Thurston County","Year":2023,"FI_Rate":12.8,"Persons":37970},{"County":"Thurston County","Year":2024,"FI_Rate":14.0,"Persons":41760},{"County":"Wahkiakum County","Year":2018,"FI_Rate":12.6,"Persons":530},{"County":"Wahkiakum County","Year":2019,"FI_Rate":11.6,"Persons":500},{"County":"Wahkiakum County","Year":2020,"FI_Rate":11.4,"Persons":490},{"County":"Wahkiakum County","Year":2021,"FI_Rate":10.9,"Persons":480},{"County":"Wahkiakum County","Year":2022,"FI_Rate":15.0,"Persons":670},{"County":"Wahkiakum County","Year":2023,"FI_Rate":16.0,"Persons":730},{"County":"Wahkiakum County","Year":2024,"FI_Rate":17.5,"Persons":820},{"County":"Walla Walla County","Year":2018,"FI_Rate":11.7,"Persons":7040},{"County":"Walla Walla County","Year":2019,"FI_Rate":11.6,"Persons":6990},{"County":"Walla Walla County","Year":2020,"FI_Rate":10.0,"Persons":6070},{"County":"Walla Walla County","Year":2021,"FI_Rate":8.8,"Persons":5460},{"County":"Walla Walla County","Year":2022,"FI_Rate":12.6,"Persons":7860},{"County":"Walla Walla County","Year":2023,"FI_Rate":13.9,"Persons":8620},{"County":"Walla Walla County","Year":2024,"FI_Rate":15.9,"Persons":9900},{"County":"Whatcom County","Year":2018,"FI_Rate":11.8,"Persons":25620},{"County":"Whatcom County","Year":2019,"FI_Rate":11.8,"Persons":26130},{"County":"Whatcom County","Year":2020,"FI_Rate":11.8,"Persons":26450},{"County":"Whatcom County","Year":2021,"FI_Rate":9.8,"Persons":22000},{"County":"Whatcom County","Year":2022,"FI_Rate":12.5,"Persons":28390},{"County":"Whatcom County","Year":2023,"FI_Rate":13.6,"Persons":30990},{"County":"Whatcom County","Year":2024,"FI_Rate":14.7,"Persons":33920},{"County":"Whitman County","Year":2018,"FI_Rate":13.4,"Persons":6490},{"County":"Whitman County","Year":2019,"FI_Rate":13.8,"Persons":6800},{"County":"Whitman County","Year":2020,"FI_Rate":12.3,"Persons":6080},{"County":"Whitman County","Year":2021,"FI_Rate":10.8,"Persons":5190},{"County":"Whitman County","Year":2022,"FI_Rate":13.8,"Persons":6530},{"County":"Whitman County","Year":2023,"FI_Rate":15.3,"Persons":7190},{"County":"Whitman County","Year":2024,"FI_Rate":17.1,"Persons":8030},{"County":"Yakima County","Year":2018,"FI_Rate":12.5,"Persons":31120},{"County":"Yakima County","Year":2019,"FI_Rate":12.4,"Persons":31070},{"County":"Yakima County","Year":2020,"FI_Rate":11.8,"Persons":29510},{"County":"Yakima County","Year":2021,"FI_Rate":10.7,"Persons":27340},{"County":"Yakima County","Year":2022,"FI_Rate":15.1,"Persons":38570},{"County":"Yakima County","Year":2023,"FI_Rate":16.0,"Persons":40980},{"County":"Yakima County","Year":2024,"FI_Rate":20.6,"Persons":52970}], STATE_ROWS = [{"Year":2018,"FI_Rate":10.7},{"Year":2019,"FI_Rate":10.4},{"Year":2020,"FI_Rate":8.5},{"Year":2021,"FI_Rate":8.9},{"Year":2022,"FI_Rate":11.5},{"Year":2023,"FI_Rate":13.2},{"Year":2024,"FI_Rate":14.3}], K = {"orange": "#F47920", "navy": "#1F3A5F", "gray": "#7A7A7A", "text": "#4A4A4A", "grid": "#E6E6E6", "font": "Arial, Helvetica, sans-serif", "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024]};
+  const YEARS = K.years, FIRST = YEARS[0], LAST = YEARS[YEARS.length - 1];
+
+  const byCounty = {}; DATA.forEach(r => { (byCounty[r.County] = byCounty[r.County] || {})[r.Year] = r; });
+  const counties = Object.keys(byCounty).sort();
+  const STATE = {}; STATE_ROWS.forEach(r => { STATE[r.Year] = r; });
+  const rate = (c, y) => { const r = (byCounty[c] || {})[y]; return r && r.FI_Rate != null ? r.FI_Rate : null; };
+  const persons = (c, y) => { const r = (byCounty[c] || {})[y]; return r && r.Persons != null ? r.Persons : null; };
+  const wa = y => STATE[y] && STATE[y].FI_Rate != null ? STATE[y].FI_Rate : null;
+  const short = c => c.replace(" County", "");
+
+  function signed(d) {
+    if (d == null) return "N/A";
+    const r = Math.round(d * 10) / 10;
+    return (r >= 0 ? "+" : "−") + Math.abs(r).toFixed(1) + " pts";
+  }
+  const diff = (c, y) => (rate(c, y) == null || wa(y) == null) ? null : rate(c, y) - wa(y);
+  const cls = d => d == null ? "" : (Math.round(d * 10) / 10 >= 0 ? "above" : "below");
+  const fmtInt = v => v == null ? "N/A" : Math.round(v).toLocaleString("en-US");
+  const pct = v => v == null ? "N/A" : v.toFixed(1) + "%";
+
+  // one shared y-axis for every panel
+  const all = DATA.map(r => r.FI_Rate).concat(YEARS.map(wa)).filter(v => v != null);
+  const YMAX = Math.ceil((Math.max.apply(null, all) + 1) / 5) * 5;
+  const FONT = {family: K.font, color: K.text};
+
+  // ---------- small panels ----------
+  function miniTraces(c) {
+    const vals = YEARS.map(y => rate(c, y)), have = YEARS.filter(y => rate(c, y) != null);
+    const ends = have.length ? [have[0], have[have.length - 1]] : [];
+    return [
+      {type: "scatter", mode: "lines", x: YEARS, y: YEARS.map(wa), line: {color: K.gray, width: 1.4, dash: "dash"},
+       hoverinfo: "skip"},
+      {type: "scatter", mode: "lines+markers", x: YEARS, y: vals, line: {color: K.orange, width: 2.4},
+       marker: {size: 4.5}, connectgaps: false, hoverinfo: "skip"},
+      {type: "scatter", mode: "text", x: ends, y: ends.map(y => rate(c, y)), cliponaxis: false, hoverinfo: "skip",
+       text: ends.map(y => "<b>" + rate(c, y).toFixed(1) + "%</b>"),
+       textposition: ends.map(y => rate(c, y) < wa(y) ? "bottom center" : "top center"),
+       textfont: {size: 10, color: K.navy}}
+    ];
+  }
+  const miniLayout = {
+    height: 140, margin: {l: 34, r: 8, t: 6, b: 22}, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    font: FONT, showlegend: false,
+    xaxis: {range: [FIRST - 0.8, LAST + 0.8], tickvals: [FIRST, LAST], ticktext: [String(FIRST), String(LAST)],
+            tickfont: {size: 9}, showgrid: false, linecolor: "#bbb", fixedrange: true},
+    yaxis: {range: [0, YMAX], tickvals: [0, 10, 20], ticktext: ["0%", "10%", "20%"], tickfont: {size: 9},
+            gridcolor: K.grid, zeroline: false, fixedrange: true}
+  };
+
+  const grid = document.getElementById("grid");
+  counties.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "card"; card.tabIndex = 0; card.dataset.county = c;
+    card.innerHTML = '<h3>' + short(c) + '</h3><div class="mini"></div>';
+    grid.appendChild(card);
+    Plotly.newPlot(card.querySelector(".mini"), miniTraces(c), miniLayout, {staticPlot: true, displayModeBar: false});
+  });
+
+  // ---------- floating enlarged panel ----------
+  const panel = document.getElementById("panel");
+  let hideTimer = null, pinned = false, activeCard = null;
+
+  function fillPanel(c) {
+    document.getElementById("ptitle").textContent = c;
+    const d = diff(c, LAST), w = wa(LAST);
+    document.getElementById("summary").innerHTML = d == null ? "" :
+      LAST + ": <b>" + pct(rate(c, LAST)) + "</b> vs. Washington <b>" + pct(w) + "</b> &rarr; <span class='" + cls(d) + "'>" +
+      signed(d) + (Math.round(d * 10) / 10 >= 0 ? " above" : " below") + " Washington</span>";
+
+    const x = YEARS.map(String);
+    const cd = YEARS.map(y => [fmtInt(persons(c, y)), signed(diff(c, y))]);
+    Plotly.react("big", [
+      {type: "scatter", mode: "lines+markers", x: x, y: YEARS.map(wa), name: "Washington (statewide)",
+       line: {color: K.gray, width: 2.5, dash: "dash"}, marker: {size: 6, color: K.gray},
+       hovertemplate: "<b>Washington (statewide)</b><br>Food insecurity rate: %{y:.1f}%<extra></extra>"},
+      {type: "scatter", mode: "lines+markers", x: x, y: YEARS.map(y => rate(c, y)), name: c, customdata: cd,
+       line: {color: K.orange, width: 3}, marker: {size: 9}, connectgaps: false,
+       hovertemplate: "<b>" + c + "</b><br>Food insecurity rate: %{y:.1f}%<br>Food insecure persons: %{customdata[0]}" +
+                      "<br>vs. Washington: %{customdata[1]}<extra></extra>"}
+    ], {
+      height: 290, margin: {l: 52, r: 16, t: 8, b: 56}, paper_bgcolor: "#fff", plot_bgcolor: "#fff", font: FONT,
+      hovermode: "x unified",
+      xaxis: {title: {text: "Year"}, type: "category", showgrid: false, linecolor: "#bbb"},
+      yaxis: {title: {text: "Food insecurity rate"}, range: [0, YMAX], ticksuffix: "%", gridcolor: K.grid, zeroline: false},
+      legend: {orientation: "h", x: 0, y: -0.28, yanchor: "top"}
+    }, {displaylogo: false, responsive: true, displayModeBar: false});
+
+    let head = "<thead><tr><th></th>" + YEARS.map(y => "<th>" + y + "</th>").join("") + "</tr></thead>";
+    let r1 = "<tr><td>" + short(c) + "</td>" + YEARS.map(y => "<td>" + pct(rate(c, y)) + "</td>").join("") + "</tr>";
+    let r2 = "<tr><td>Washington</td>" + YEARS.map(y => "<td>" + pct(wa(y)) + "</td>").join("") + "</tr>";
+    let r3 = "<tr><td>Difference</td>" + YEARS.map(y => "<td class='" + cls(diff(c, y)) + "'>" + signed(diff(c, y)) + "</td>").join("") + "</tr>";
+    document.getElementById("tbl").innerHTML = "<table>" + head + "<tbody>" + r1 + r2 + r3 + "</tbody></table>";
+  }
+
+  function place(card) {
+    const W = panel.offsetWidth, H = panel.offsetHeight, r = card.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = r.right + 12;
+    if (left + W > vw - 8) left = r.left - W - 12;       // no room on the right: open to the left
+    if (left < 8) left = Math.max(8, Math.min(vw - W - 8, r.left));
+    let top = r.top - 20;
+    top = Math.max(8, Math.min(top, vh - H - 8));
+    panel.style.left = left + "px"; panel.style.top = top + "px";
+  }
+
+  function show(card) {
+    if (activeCard) activeCard.classList.remove("active");
+    activeCard = card; card.classList.add("active");
+    panel.style.display = "block";                        // visible before plotting so Plotly can measure it
+    fillPanel(card.dataset.county);
+    place(card);
+  }
+  function hide() {
+    pinned = false; panel.classList.remove("pinned"); panel.style.display = "none";
+    if (activeCard) activeCard.classList.remove("active"); activeCard = null;
+  }
+  function pin(card) {
+    pinned = true; panel.classList.add("pinned");
+    document.getElementById("hint").textContent = "Press Esc or click outside to close.";
+    show(card);
+  }
+  function unpinHint() { document.getElementById("hint").textContent = "Click the county to keep this open."; }
+
+  // Hover-to-enlarge only where a pointer can hover and the screen is wide enough; elsewhere tap/click opens it.
+  const canHover = () => window.matchMedia("(hover: hover) and (min-width: 700px)").matches;
+
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("mouseenter", () => { if (pinned || !canHover()) return; clearTimeout(hideTimer); unpinHint(); show(card); });
+    card.addEventListener("mouseleave", () => { if (!pinned && canHover()) hideTimer = setTimeout(hide, 300); });
+    card.addEventListener("focus", () => { if (!pinned && canHover()) { clearTimeout(hideTimer); unpinHint(); show(card); } });
+    card.addEventListener("click", e => { e.stopPropagation(); clearTimeout(hideTimer); pin(card); });
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(card); } });
+  });
+  panel.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  panel.addEventListener("mouseleave", () => { if (!pinned) hideTimer = setTimeout(hide, 300); });
+  panel.addEventListener("click", e => e.stopPropagation());
+  panel.querySelector(".close").addEventListener("click", hide);
+  document.addEventListener("click", () => { if (pinned) hide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  window.addEventListener("scroll", () => { if (activeCard && panel.style.display === "block") place(activeCard); }, {passive: true});
+})();
+</script>
+</body></html>
