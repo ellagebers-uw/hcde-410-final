@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNAP Threshold: All Washington Counties</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #4A4A4A; margin: 0; background: #fff; }
+  header { border-top: 6px solid #F47920; padding: 20px 24px 6px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; color: #222; }
+  .sub { margin: 0 0 8px; font-size: 14px; max-width: 950px; }
+  .nav { margin: 0 0 10px; font-size: 14px; }
+  .nav a { color: #1F3A5F; font-weight: bold; margin-right: 18px; }
+  .key { display: flex; gap: 22px; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+  .key .box { display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 1px solid transparent; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 12px; }
+  .card { border: 1px solid #eee; border-radius: 6px; padding: 6px 6px 0; cursor: pointer; background: #fff; outline: none; }
+  .card:hover, .card:focus, .card.active { border-color: #F47920; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .card h3 { margin: 0; font-size: 13px; color: #1F3A5F; }
+  .card.wa h3 { color: #7A7A7A; }
+  .mini { height: 165px; }
+  .note { font-size: 13px; margin: 22px 0 0; max-width: 950px; }
+  #panel { position: fixed; z-index: 20; display: none; width: 610px; max-width: calc(100vw - 16px); background: #fff;
+           border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.28); padding: 12px 14px 12px; box-sizing: border-box; }
+  #panel h2 { margin: 0 28px 2px 0; font-size: 18px; color: #1F3A5F; }
+  #panel .close { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 22px; line-height: 1;
+                  cursor: pointer; color: #666; display: none; }
+  #panel.pinned .close { display: block; }
+  #panel .cap { font-size: 11.5px; color: #666; margin: 0 0 2px; }
+  #panel .hint { font-size: 11px; color: #888; margin: 4px 0 0; }
+  #summary { font-size: 13.5px; margin: 4px 0 2px; }
+  #big { width: 100%; height: 310px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 4px; }
+  th, td { padding: 3px 3px; text-align: right; border-top: 1px solid #eee; }
+  th:first-child, td:first-child { text-align: left; font-weight: bold; white-space: nowrap; }
+  thead th { border-top: 0; color: #222; }
+  td.diff { font-weight: bold; color: #222; background: #fafafa; }
+</style></head>
+<body>
+<header>
+  <h1>SNAP Threshold by County: All Washington Counties</h1>
+  <p class="sub">For each year, the bar going up is the share of food insecure persons with incomes above the SNAP threshold
+     (200% of the federal poverty guidelines), and the bar going down is the share at or below it. Hover over a county to enlarge it,
+     or click to keep it open (press Esc or click outside to close).</p>
+  <p class="nav"><a href="index.html">&larr; County Explorer</a><a href="small-multiples.html">Overall food insecurity rate: all counties &rarr;</a></p>
+  <div class="key">
+    <div><span class="box" style="background:#F47920"></span>Above 200% FPL (bar up)</div>
+    <div><span class="box" style="background:#F9C7A3; border-color:#F47920"></span>At or below 200% FPL (bar down)</div>
+    <div><span class="box" style="background:#7A7A7A"></span>Washington statewide (first panel)</div>
+  </div>
+</header>
+<main>
+  <div id="grid"></div>
+  <p class="note">Midline = SNAP threshold: 200% of the federal poverty guidelines (Washington State's lowest gross income limit, as a percent of the federal poverty guidelines, for SNAP). Bars above the line show the share of food insecure persons with incomes above the threshold; bars below the line show the share at or below it. Both are shown as positive percentages. Labels show each panel's 2018 and 2024 values. All panels share the same scale.</p>
+</main>
+<div id="panel" role="dialog" aria-label="County detail">
+  <button class="close" aria-label="Close">&times;</button>
+  <h2 id="ptitle"></h2>
+  <div id="summary"></div>
+  <p class="cap">Midline = SNAP threshold (200% of the federal poverty guidelines). Bars up: above it. Bars down: at or below it.</p>
+  <div id="big"></div>
+  <div id="tbl"></div>
+  <p class="hint" id="hint">Click the county to keep this open.</p>
+</div>
+<script>
+(function () {
+  const DATA = [{"County":"Adams County","Year":2018,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Adams County","Year":2019,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Adams County","Year":2020,"Pct_GT":8.7,"Pct_LE":91.3},{"County":"Adams County","Year":2021,"Pct_GT":10.8,"Pct_LE":89.2},{"County":"Adams County","Year":2022,"Pct_GT":15.6,"Pct_LE":84.4},{"County":"Adams County","Year":2023,"Pct_GT":13.4,"Pct_LE":86.6},{"County":"Adams County","Year":2024,"Pct_GT":18.0,"Pct_LE":82.0},{"County":"Asotin County","Year":2018,"Pct_GT":17.0,"Pct_LE":83.0},{"County":"Asotin County","Year":2019,"Pct_GT":22.5,"Pct_LE":77.5},{"County":"Asotin County","Year":2020,"Pct_GT":11.2,"Pct_LE":88.8},{"County":"Asotin County","Year":2021,"Pct_GT":5.9,"Pct_LE":94.1},{"County":"Asotin County","Year":2022,"Pct_GT":21.1,"Pct_LE":78.9},{"County":"Asotin County","Year":2023,"Pct_GT":25.0,"Pct_LE":75.0},{"County":"Asotin County","Year":2024,"Pct_GT":29.0,"Pct_LE":71.0},{"County":"Benton County","Year":2018,"Pct_GT":21.6,"Pct_LE":78.4},{"County":"Benton County","Year":2019,"Pct_GT":27.5,"Pct_LE":72.5},{"County":"Benton County","Year":2020,"Pct_GT":28.6,"Pct_LE":71.4},{"County":"Benton County","Year":2021,"Pct_GT":29.1,"Pct_LE":70.9},{"County":"Benton County","Year":2022,"Pct_GT":39.2,"Pct_LE":60.8},{"County":"Benton County","Year":2023,"Pct_GT":39.8,"Pct_LE":60.2},{"County":"Benton County","Year":2024,"Pct_GT":44.0,"Pct_LE":57.0},{"County":"Chelan County","Year":2018,"Pct_GT":11.5,"Pct_LE":88.5},{"County":"Chelan County","Year":2019,"Pct_GT":16.4,"Pct_LE":83.6},{"County":"Chelan County","Year":2020,"Pct_GT":17.7,"Pct_LE":82.3},{"County":"Chelan County","Year":2021,"Pct_GT":15.5,"Pct_LE":84.5},{"County":"Chelan County","Year":2022,"Pct_GT":26.3,"Pct_LE":73.7},{"County":"Chelan County","Year":2023,"Pct_GT":31.9,"Pct_LE":68.1},{"County":"Chelan County","Year":2024,"Pct_GT":40.0,"Pct_LE":60.0},{"County":"Clallam County","Year":2018,"Pct_GT":21.4,"Pct_LE":78.6},{"County":"Clallam County","Year":2019,"Pct_GT":27.0,"Pct_LE":73.0},{"County":"Clallam County","Year":2020,"Pct_GT":28.5,"Pct_LE":71.5},{"County":"Clallam County","Year":2021,"Pct_GT":23.8,"Pct_LE":76.2},{"County":"Clallam County","Year":2022,"Pct_GT":31.9,"Pct_LE":68.1},{"County":"Clallam County","Year":2023,"Pct_GT":35.3,"Pct_LE":64.7},{"County":"Clallam County","Year":2024,"Pct_GT":37.0,"Pct_LE":63.0},{"County":"Clark County","Year":2018,"Pct_GT":32.8,"Pct_LE":67.2},{"County":"Clark County","Year":2019,"Pct_GT":37.2,"Pct_LE":62.8},{"County":"Clark County","Year":2020,"Pct_GT":36.8,"Pct_LE":63.2},{"County":"Clark County","Year":2021,"Pct_GT":35.7,"Pct_LE":64.3},{"County":"Clark County","Year":2022,"Pct_GT":43.5,"Pct_LE":56.5},{"County":"Clark County","Year":2023,"Pct_GT":45.2,"Pct_LE":54.8},{"County":"Clark County","Year":2024,"Pct_GT":51.0,"Pct_LE":49.0},{"County":"Columbia County","Year":2018,"Pct_GT":22.0,"Pct_LE":78.0},{"County":"Columbia County","Year":2019,"Pct_GT":29.8,"Pct_LE":70.2},{"County":"Columbia County","Year":2020,"Pct_GT":37.6,"Pct_LE":62.4},{"County":"Columbia County","Year":2021,"Pct_GT":31.0,"Pct_LE":69.0},{"County":"Columbia County","Year":2022,"Pct_GT":35.3,"Pct_LE":64.7},{"County":"Columbia County","Year":2023,"Pct_GT":39.6,"Pct_LE":60.4},{"County":"Columbia County","Year":2024,"Pct_GT":39.0,"Pct_LE":61.0},{"County":"Cowlitz County","Year":2018,"Pct_GT":20.0,"Pct_LE":80.0},{"County":"Cowlitz County","Year":2019,"Pct_GT":25.7,"Pct_LE":74.3},{"County":"Cowlitz County","Year":2020,"Pct_GT":27.4,"Pct_LE":72.6},{"County":"Cowlitz County","Year":2021,"Pct_GT":24.3,"Pct_LE":75.7},{"County":"Cowlitz County","Year":2022,"Pct_GT":30.5,"Pct_LE":69.5},{"County":"Cowlitz County","Year":2023,"Pct_GT":33.7,"Pct_LE":66.3},{"County":"Cowlitz County","Year":2024,"Pct_GT":36.0,"Pct_LE":64.0},{"County":"Douglas County","Year":2018,"Pct_GT":5.3,"Pct_LE":94.7},{"County":"Douglas County","Year":2019,"Pct_GT":10.4,"Pct_LE":89.6},{"County":"Douglas County","Year":2020,"Pct_GT":18.5,"Pct_LE":81.5},{"County":"Douglas County","Year":2021,"Pct_GT":19.8,"Pct_LE":80.2},{"County":"Douglas County","Year":2022,"Pct_GT":29.1,"Pct_LE":70.9},{"County":"Douglas County","Year":2023,"Pct_GT":30.4,"Pct_LE":69.6},{"County":"Douglas County","Year":2024,"Pct_GT":41.0,"Pct_LE":59.0},{"County":"Ferry County","Year":2018,"Pct_GT":9.2,"Pct_LE":90.8},{"County":"Ferry County","Year":2019,"Pct_GT":16.9,"Pct_LE":83.1},{"County":"Ferry County","Year":2020,"Pct_GT":12.8,"Pct_LE":87.2},{"County":"Ferry County","Year":2021,"Pct_GT":6.1,"Pct_LE":93.9},{"County":"Ferry County","Year":2022,"Pct_GT":12.2,"Pct_LE":87.8},{"County":"Ferry County","Year":2023,"Pct_GT":19.0,"Pct_LE":81.0},{"County":"Ferry County","Year":2024,"Pct_GT":20.0,"Pct_LE":80.0},{"County":"Franklin County","Year":2018,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Franklin County","Year":2019,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Franklin County","Year":2020,"Pct_GT":17.3,"Pct_LE":82.7},{"County":"Franklin County","Year":2021,"Pct_GT":23.6,"Pct_LE":76.4},{"County":"Franklin County","Year":2022,"Pct_GT":24.0,"Pct_LE":76.0},{"County":"Franklin County","Year":2023,"Pct_GT":21.8,"Pct_LE":78.2},{"County":"Franklin County","Year":2024,"Pct_GT":33.0,"Pct_LE":67.0},{"County":"Garfield County","Year":2018,"Pct_GT":27.4,"Pct_LE":72.6},{"County":"Garfield County","Year":2019,"Pct_GT":34.6,"Pct_LE":65.4},{"County":"Garfield County","Year":2020,"Pct_GT":40.0,"Pct_LE":60.0},{"County":"Garfield County","Year":2021,"Pct_GT":13.4,"Pct_LE":86.6},{"County":"Garfield County","Year":2022,"Pct_GT":33.4,"Pct_LE":66.6},{"County":"Garfield County","Year":2023,"Pct_GT":41.6,"Pct_LE":58.4},{"County":"Garfield County","Year":2024,"Pct_GT":40.0,"Pct_LE":60.0},{"County":"Grant County","Year":2018,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Grant County","Year":2019,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Grant County","Year":2020,"Pct_GT":10.7,"Pct_LE":89.3},{"County":"Grant County","Year":2021,"Pct_GT":14.9,"Pct_LE":85.1},{"County":"Grant County","Year":2022,"Pct_GT":22.1,"Pct_LE":77.9},{"County":"Grant County","Year":2023,"Pct_GT":23.8,"Pct_LE":76.2},{"County":"Grant County","Year":2024,"Pct_GT":31.0,"Pct_LE":69.0},{"County":"Grays Harbor County","Year":2018,"Pct_GT":15.1,"Pct_LE":84.9},{"County":"Grays Harbor County","Year":2019,"Pct_GT":24.9,"Pct_LE":75.1},{"County":"Grays Harbor County","Year":2020,"Pct_GT":25.1,"Pct_LE":74.9},{"County":"Grays Harbor County","Year":2021,"Pct_GT":18.8,"Pct_LE":81.2},{"County":"Grays Harbor County","Year":2022,"Pct_GT":27.1,"Pct_LE":72.9},{"County":"Grays Harbor County","Year":2023,"Pct_GT":29.7,"Pct_LE":70.3},{"County":"Grays Harbor County","Year":2024,"Pct_GT":29.0,"Pct_LE":71.0},{"County":"Island County","Year":2018,"Pct_GT":36.8,"Pct_LE":63.2},{"County":"Island County","Year":2019,"Pct_GT":41.5,"Pct_LE":58.5},{"County":"Island County","Year":2020,"Pct_GT":38.8,"Pct_LE":61.2},{"County":"Island County","Year":2021,"Pct_GT":37.3,"Pct_LE":62.7},{"County":"Island County","Year":2022,"Pct_GT":47.2,"Pct_LE":52.8},{"County":"Island County","Year":2023,"Pct_GT":49.9,"Pct_LE":50.1},{"County":"Island County","Year":2024,"Pct_GT":51.0,"Pct_LE":49.0},{"County":"Jefferson County","Year":2018,"Pct_GT":29.0,"Pct_LE":71.0},{"County":"Jefferson County","Year":2019,"Pct_GT":34.9,"Pct_LE":65.1},{"County":"Jefferson County","Year":2020,"Pct_GT":37.3,"Pct_LE":62.7},{"County":"Jefferson County","Year":2021,"Pct_GT":30.8,"Pct_LE":69.2},{"County":"Jefferson County","Year":2022,"Pct_GT":35.9,"Pct_LE":64.1},{"County":"Jefferson County","Year":2023,"Pct_GT":37.2,"Pct_LE":62.8},{"County":"Jefferson County","Year":2024,"Pct_GT":36.0,"Pct_LE":64.0},{"County":"King County","Year":2018,"Pct_GT":42.4,"Pct_LE":57.6},{"County":"King County","Year":2019,"Pct_GT":45.3,"Pct_LE":54.7},{"County":"King County","Year":2020,"Pct_GT":45.2,"Pct_LE":54.8},{"County":"King County","Year":2021,"Pct_GT":46.6,"Pct_LE":53.4},{"County":"King County","Year":2022,"Pct_GT":51.6,"Pct_LE":48.4},{"County":"King County","Year":2023,"Pct_GT":55.0,"Pct_LE":45.0},{"County":"King County","Year":2024,"Pct_GT":60.0,"Pct_LE":40.0},{"County":"Kitsap County","Year":2018,"Pct_GT":40.6,"Pct_LE":59.4},{"County":"Kitsap County","Year":2019,"Pct_GT":44.9,"Pct_LE":55.1},{"County":"Kitsap County","Year":2020,"Pct_GT":43.3,"Pct_LE":56.7},{"County":"Kitsap County","Year":2021,"Pct_GT":42.0,"Pct_LE":58.0},{"County":"Kitsap County","Year":2022,"Pct_GT":49.1,"Pct_LE":50.9},{"County":"Kitsap County","Year":2023,"Pct_GT":51.7,"Pct_LE":48.3},{"County":"Kitsap County","Year":2024,"Pct_GT":56.0,"Pct_LE":44.0},{"County":"Kittitas County","Year":2018,"Pct_GT":23.0,"Pct_LE":77.0},{"County":"Kittitas County","Year":2019,"Pct_GT":25.3,"Pct_LE":74.7},{"County":"Kittitas County","Year":2020,"Pct_GT":22.8,"Pct_LE":77.2},{"County":"Kittitas County","Year":2021,"Pct_GT":19.6,"Pct_LE":80.4},{"County":"Kittitas County","Year":2022,"Pct_GT":30.1,"Pct_LE":69.9},{"County":"Kittitas County","Year":2023,"Pct_GT":31.1,"Pct_LE":68.9},{"County":"Kittitas County","Year":2024,"Pct_GT":36.0,"Pct_LE":64.0},{"County":"Klickitat County","Year":2018,"Pct_GT":11.7,"Pct_LE":88.3},{"County":"Klickitat County","Year":2019,"Pct_GT":17.0,"Pct_LE":83.0},{"County":"Klickitat County","Year":2020,"Pct_GT":19.1,"Pct_LE":80.9},{"County":"Klickitat County","Year":2021,"Pct_GT":16.9,"Pct_LE":83.1},{"County":"Klickitat County","Year":2022,"Pct_GT":30.3,"Pct_LE":69.7},{"County":"Klickitat County","Year":2023,"Pct_GT":36.9,"Pct_LE":63.1},{"County":"Klickitat County","Year":2024,"Pct_GT":40.0,"Pct_LE":60.0},{"County":"Lewis County","Year":2018,"Pct_GT":17.1,"Pct_LE":82.9},{"County":"Lewis County","Year":2019,"Pct_GT":22.9,"Pct_LE":77.1},{"County":"Lewis County","Year":2020,"Pct_GT":22.6,"Pct_LE":77.4},{"County":"Lewis County","Year":2021,"Pct_GT":20.3,"Pct_LE":79.7},{"County":"Lewis County","Year":2022,"Pct_GT":29.3,"Pct_LE":70.7},{"County":"Lewis County","Year":2023,"Pct_GT":30.3,"Pct_LE":69.7},{"County":"Lewis County","Year":2024,"Pct_GT":36.0,"Pct_LE":64.0},{"County":"Lincoln County","Year":2018,"Pct_GT":27.4,"Pct_LE":72.6},{"County":"Lincoln County","Year":2019,"Pct_GT":31.4,"Pct_LE":68.6},{"County":"Lincoln County","Year":2020,"Pct_GT":32.0,"Pct_LE":68.0},{"County":"Lincoln County","Year":2021,"Pct_GT":27.1,"Pct_LE":72.9},{"County":"Lincoln County","Year":2022,"Pct_GT":32.3,"Pct_LE":67.7},{"County":"Lincoln County","Year":2023,"Pct_GT":37.2,"Pct_LE":62.8},{"County":"Lincoln County","Year":2024,"Pct_GT":31.0,"Pct_LE":69.0},{"County":"Mason County","Year":2018,"Pct_GT":18.3,"Pct_LE":81.7},{"County":"Mason County","Year":2019,"Pct_GT":28.0,"Pct_LE":72.0},{"County":"Mason County","Year":2020,"Pct_GT":27.0,"Pct_LE":73.0},{"County":"Mason County","Year":2021,"Pct_GT":23.9,"Pct_LE":76.1},{"County":"Mason County","Year":2022,"Pct_GT":37.2,"Pct_LE":62.8},{"County":"Mason County","Year":2023,"Pct_GT":39.4,"Pct_LE":60.6},{"County":"Mason County","Year":2024,"Pct_GT":43.0,"Pct_LE":57.0},{"County":"Okanogan County","Year":2018,"Pct_GT":3.0,"Pct_LE":97.0},{"County":"Okanogan County","Year":2019,"Pct_GT":10.0,"Pct_LE":90.0},{"County":"Okanogan County","Year":2020,"Pct_GT":11.1,"Pct_LE":88.9},{"County":"Okanogan County","Year":2021,"Pct_GT":13.3,"Pct_LE":86.7},{"County":"Okanogan County","Year":2022,"Pct_GT":19.0,"Pct_LE":81.0},{"County":"Okanogan County","Year":2023,"Pct_GT":20.9,"Pct_LE":79.1},{"County":"Okanogan County","Year":2024,"Pct_GT":24.0,"Pct_LE":76.0},{"County":"Pacific County","Year":2018,"Pct_GT":12.7,"Pct_LE":87.3},{"County":"Pacific County","Year":2019,"Pct_GT":21.4,"Pct_LE":78.6},{"County":"Pacific County","Year":2020,"Pct_GT":24.7,"Pct_LE":75.3},{"County":"Pacific County","Year":2021,"Pct_GT":14.8,"Pct_LE":85.2},{"County":"Pacific County","Year":2022,"Pct_GT":23.9,"Pct_LE":76.1},{"County":"Pacific County","Year":2023,"Pct_GT":22.9,"Pct_LE":77.1},{"County":"Pacific County","Year":2024,"Pct_GT":21.0,"Pct_LE":79.0},{"County":"Pend Oreille County","Year":2018,"Pct_GT":15.9,"Pct_LE":84.1},{"County":"Pend Oreille County","Year":2019,"Pct_GT":24.7,"Pct_LE":75.3},{"County":"Pend Oreille County","Year":2020,"Pct_GT":28.9,"Pct_LE":71.1},{"County":"Pend Oreille County","Year":2021,"Pct_GT":18.6,"Pct_LE":81.4},{"County":"Pend Oreille County","Year":2022,"Pct_GT":23.2,"Pct_LE":76.8},{"County":"Pend Oreille County","Year":2023,"Pct_GT":20.6,"Pct_LE":79.4},{"County":"Pend Oreille County","Year":2024,"Pct_GT":22.0,"Pct_LE":78.0},{"County":"Pierce County","Year":2018,"Pct_GT":32.9,"Pct_LE":67.1},{"County":"Pierce County","Year":2019,"Pct_GT":37.7,"Pct_LE":62.3},{"County":"Pierce County","Year":2020,"Pct_GT":39.3,"Pct_LE":60.7},{"County":"Pierce County","Year":2021,"Pct_GT":38.1,"Pct_LE":61.9},{"County":"Pierce County","Year":2022,"Pct_GT":45.7,"Pct_LE":54.3},{"County":"Pierce County","Year":2023,"Pct_GT":49.1,"Pct_LE":50.9},{"County":"Pierce County","Year":2024,"Pct_GT":53.0,"Pct_LE":47.0},{"County":"San Juan County","Year":2018,"Pct_GT":29.4,"Pct_LE":70.6},{"County":"San Juan County","Year":2019,"Pct_GT":35.7,"Pct_LE":64.3},{"County":"San Juan County","Year":2020,"Pct_GT":34.0,"Pct_LE":66.0},{"County":"San Juan County","Year":2021,"Pct_GT":27.6,"Pct_LE":72.4},{"County":"San Juan County","Year":2022,"Pct_GT":39.4,"Pct_LE":60.6},{"County":"San Juan County","Year":2023,"Pct_GT":43.2,"Pct_LE":56.8},{"County":"San Juan County","Year":2024,"Pct_GT":45.0,"Pct_LE":55.0},{"County":"Skagit County","Year":2018,"Pct_GT":26.1,"Pct_LE":73.9},{"County":"Skagit County","Year":2019,"Pct_GT":32.5,"Pct_LE":67.5},{"County":"Skagit County","Year":2020,"Pct_GT":36.7,"Pct_LE":63.3},{"County":"Skagit County","Year":2021,"Pct_GT":36.2,"Pct_LE":63.8},{"County":"Skagit County","Year":2022,"Pct_GT":41.1,"Pct_LE":58.9},{"County":"Skagit County","Year":2023,"Pct_GT":43.8,"Pct_LE":56.2},{"County":"Skagit County","Year":2024,"Pct_GT":47.0,"Pct_LE":53.0},{"County":"Skamania County","Year":2018,"Pct_GT":29.9,"Pct_LE":70.1},{"County":"Skamania County","Year":2019,"Pct_GT":37.1,"Pct_LE":62.9},{"County":"Skamania County","Year":2020,"Pct_GT":33.8,"Pct_LE":66.2},{"County":"Skamania County","Year":2021,"Pct_GT":32.1,"Pct_LE":67.9},{"County":"Skamania County","Year":2022,"Pct_GT":41.3,"Pct_LE":58.7},{"County":"Skamania County","Year":2023,"Pct_GT":39.8,"Pct_LE":60.2},{"County":"Skamania County","Year":2024,"Pct_GT":43.0,"Pct_LE":57.0},{"County":"Snohomish County","Year":2018,"Pct_GT":42.2,"Pct_LE":57.8},{"County":"Snohomish County","Year":2019,"Pct_GT":45.0,"Pct_LE":55.0},{"County":"Snohomish County","Year":2020,"Pct_GT":45.3,"Pct_LE":54.7},{"County":"Snohomish County","Year":2021,"Pct_GT":43.1,"Pct_LE":56.9},{"County":"Snohomish County","Year":2022,"Pct_GT":50.7,"Pct_LE":49.3},{"County":"Snohomish County","Year":2023,"Pct_GT":53.0,"Pct_LE":47.0},{"County":"Snohomish County","Year":2024,"Pct_GT":56.0,"Pct_LE":44.0},{"County":"Spokane County","Year":2018,"Pct_GT":25.0,"Pct_LE":75.0},{"County":"Spokane County","Year":2019,"Pct_GT":29.2,"Pct_LE":70.8},{"County":"Spokane County","Year":2020,"Pct_GT":28.2,"Pct_LE":71.8},{"County":"Spokane County","Year":2021,"Pct_GT":25.6,"Pct_LE":74.4},{"County":"Spokane County","Year":2022,"Pct_GT":32.7,"Pct_LE":67.3},{"County":"Spokane County","Year":2023,"Pct_GT":35.6,"Pct_LE":64.4},{"County":"Spokane County","Year":2024,"Pct_GT":41.0,"Pct_LE":59.0},{"County":"Stevens County","Year":2018,"Pct_GT":17.3,"Pct_LE":82.7},{"County":"Stevens County","Year":2019,"Pct_GT":26.2,"Pct_LE":73.8},{"County":"Stevens County","Year":2020,"Pct_GT":25.2,"Pct_LE":74.8},{"County":"Stevens County","Year":2021,"Pct_GT":20.5,"Pct_LE":79.5},{"County":"Stevens County","Year":2022,"Pct_GT":29.2,"Pct_LE":70.8},{"County":"Stevens County","Year":2023,"Pct_GT":29.0,"Pct_LE":71.0},{"County":"Stevens County","Year":2024,"Pct_GT":29.0,"Pct_LE":71.0},{"County":"Thurston County","Year":2018,"Pct_GT":34.7,"Pct_LE":65.3},{"County":"Thurston County","Year":2019,"Pct_GT":37.0,"Pct_LE":63.0},{"County":"Thurston County","Year":2020,"Pct_GT":35.0,"Pct_LE":65.0},{"County":"Thurston County","Year":2021,"Pct_GT":33.5,"Pct_LE":66.5},{"County":"Thurston County","Year":2022,"Pct_GT":43.6,"Pct_LE":56.4},{"County":"Thurston County","Year":2023,"Pct_GT":47.3,"Pct_LE":52.7},{"County":"Thurston County","Year":2024,"Pct_GT":52.0,"Pct_LE":48.0},{"County":"Wahkiakum County","Year":2018,"Pct_GT":34.8,"Pct_LE":65.2},{"County":"Wahkiakum County","Year":2019,"Pct_GT":33.4,"Pct_LE":66.6},{"County":"Wahkiakum County","Year":2020,"Pct_GT":27.4,"Pct_LE":72.6},{"County":"Wahkiakum County","Year":2021,"Pct_GT":8.7,"Pct_LE":91.3},{"County":"Wahkiakum County","Year":2022,"Pct_GT":14.5,"Pct_LE":85.5},{"County":"Wahkiakum County","Year":2023,"Pct_GT":13.2,"Pct_LE":86.8},{"County":"Wahkiakum County","Year":2024,"Pct_GT":19.0,"Pct_LE":81.0},{"County":"Walla Walla County","Year":2018,"Pct_GT":20.0,"Pct_LE":80.0},{"County":"Walla Walla County","Year":2019,"Pct_GT":24.3,"Pct_LE":75.7},{"County":"Walla Walla County","Year":2020,"Pct_GT":23.4,"Pct_LE":76.6},{"County":"Walla Walla County","Year":2021,"Pct_GT":20.4,"Pct_LE":79.6},{"County":"Walla Walla County","Year":2022,"Pct_GT":28.8,"Pct_LE":71.2},{"County":"Walla Walla County","Year":2023,"Pct_GT":36.7,"Pct_LE":63.3},{"County":"Walla Walla County","Year":2024,"Pct_GT":44.0,"Pct_LE":56.0},{"County":"Whatcom County","Year":2018,"Pct_GT":22.8,"Pct_LE":77.2},{"County":"Whatcom County","Year":2019,"Pct_GT":27.6,"Pct_LE":72.4},{"County":"Whatcom County","Year":2020,"Pct_GT":29.2,"Pct_LE":70.8},{"County":"Whatcom County","Year":2021,"Pct_GT":28.3,"Pct_LE":71.7},{"County":"Whatcom County","Year":2022,"Pct_GT":34.2,"Pct_LE":65.8},{"County":"Whatcom County","Year":2023,"Pct_GT":38.9,"Pct_LE":61.1},{"County":"Whatcom County","Year":2024,"Pct_GT":43.0,"Pct_LE":57.0},{"County":"Whitman County","Year":2018,"Pct_GT":15.5,"Pct_LE":84.5},{"County":"Whitman County","Year":2019,"Pct_GT":15.3,"Pct_LE":84.7},{"County":"Whitman County","Year":2020,"Pct_GT":11.2,"Pct_LE":88.8},{"County":"Whitman County","Year":2021,"Pct_GT":10.0,"Pct_LE":90.0},{"County":"Whitman County","Year":2022,"Pct_GT":13.5,"Pct_LE":86.5},{"County":"Whitman County","Year":2023,"Pct_GT":18.1,"Pct_LE":81.9},{"County":"Whitman County","Year":2024,"Pct_GT":28.0,"Pct_LE":72.0},{"County":"Yakima County","Year":2018,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Yakima County","Year":2019,"Pct_GT":0.0,"Pct_LE":100.0},{"County":"Yakima County","Year":2020,"Pct_GT":1.6,"Pct_LE":98.4},{"County":"Yakima County","Year":2021,"Pct_GT":4.5,"Pct_LE":95.5},{"County":"Yakima County","Year":2022,"Pct_GT":10.7,"Pct_LE":89.3},{"County":"Yakima County","Year":2023,"Pct_GT":11.9,"Pct_LE":88.1},{"County":"Yakima County","Year":2024,"Pct_GT":22.0,"Pct_LE":78.0}], STATE_ROWS = [{"Year":2018,"Pct_GT":34.5,"Pct_LE":65.5},{"Year":2019,"Pct_GT":38.8,"Pct_LE":61.2},{"Year":2020,"Pct_GT":30.9,"Pct_LE":69.1},{"Year":2021,"Pct_GT":46.5,"Pct_LE":53.5},{"Year":2022,"Pct_GT":51.7,"Pct_LE":48.3},{"Year":2023,"Pct_GT":44.7,"Pct_LE":55.3},{"Year":2024,"Pct_GT":51.0,"Pct_LE":50.0}], K = {"orange": "#F47920", "orangeTint": "#F9C7A3", "navy": "#1F3A5F", "gray": "#7A7A7A", "grayTint": "#D5D5D5", "text": "#4A4A4A", "grid": "#E6E6E6", "font": "Arial, Helvetica, sans-serif", "years": [2018, 2019, 2020, 2021, 2022, 2023, 2024]};
+  const YEARS = K.years, FIRST = YEARS[0], LAST = YEARS[YEARS.length - 1];
+  const WA = "Washington (statewide)";
+
+  const byCounty = {}; DATA.forEach(r => { (byCounty[r.County] = byCounty[r.County] || {})[r.Year] = r; });
+  const counties = Object.keys(byCounty).sort();
+  const STATE = {}; STATE_ROWS.forEach(r => { STATE[r.Year] = r; });
+  const get = (n, y, k) => { const r = n === WA ? STATE[y] : (byCounty[n] || {})[y]; return r && r[k] != null ? r[k] : null; };
+  const gt = (n, y) => get(n, y, "Pct_GT"), le = (n, y) => get(n, y, "Pct_LE");
+  const short = n => n === WA ? "Washington" : n.replace(" County", "");
+  const pct = v => v == null ? "N/A" : v.toFixed(1) + "%";
+  const sub = (a, b) => (a == null || b == null) ? null : a - b;
+  function signed(d) {
+    if (d == null) return "N/A";
+    const r = Math.round(d * 10) / 10;
+    return (r >= 0 ? "+" : "−") + Math.abs(r).toFixed(1) + " pts";
+  }
+  const colors = n => n === WA ? {solid: K.gray, tint: K.grayTint, edge: K.gray}
+                               : {solid: K.orange, tint: K.orangeTint, edge: K.orange};
+  const FONT = {family: K.font, color: K.text};
+
+  // one shared scale for every panel
+  let mGT = 0, mLE = 0;
+  DATA.concat(STATE_ROWS).forEach(r => { if (r.Pct_GT != null && r.Pct_GT > mGT) mGT = r.Pct_GT; if (r.Pct_LE != null && r.Pct_LE > mLE) mLE = r.Pct_LE; });
+  const HI = mGT + 14, LO = -(mLE + 14), TICKV = [], TICKT = [];
+  for (let v = Math.ceil(LO / 50) * 50; v <= HI; v += 50) { TICKV.push(v); TICKT.push(Math.abs(v) + "%"); }
+  const midline = {type: "line", xref: "paper", x0: 0, x1: 1, yref: "y", y0: 0, y1: 0, line: {color: "#111", width: 1.6}};
+
+  // ---------- small panels ----------
+  function miniTraces(n) {
+    const c = colors(n), have = YEARS.filter(y => gt(n, y) != null && le(n, y) != null);
+    const ends = have.length ? Array.from(new Set([have[0], have[have.length - 1]])) : [];
+    const label = (fn, y) => "<b>" + pct(fn(n, y)) + "</b>";
+    return [
+      {type: "bar", x: YEARS, y: YEARS.map(y => gt(n, y)), marker: {color: c.solid}, hoverinfo: "skip"},
+      {type: "bar", x: YEARS, y: YEARS.map(y => le(n, y) == null ? null : -le(n, y)),
+       marker: {color: c.tint, line: {color: c.edge, width: 1}}, hoverinfo: "skip"},
+      {type: "scatter", mode: "text", x: ends, y: ends.map(y => gt(n, y)), text: ends.map(y => label(gt, y)),
+       textposition: "top center", textfont: {size: 9, color: K.navy}, cliponaxis: false, hoverinfo: "skip"},
+      {type: "scatter", mode: "text", x: ends, y: ends.map(y => -le(n, y)), text: ends.map(y => label(le, y)),
+       textposition: "bottom center", textfont: {size: 9, color: K.navy}, cliponaxis: false, hoverinfo: "skip"}
+    ];
+  }
+  const miniLayout = {
+    height: 165, margin: {l: 38, r: 8, t: 6, b: 22}, paper_bgcolor: "#fff", plot_bgcolor: "#fff", font: FONT,
+    showlegend: false, barmode: "relative", bargap: 0.25, shapes: [midline],
+    xaxis: {range: [FIRST - 0.8, LAST + 0.8], tickvals: [FIRST, LAST], ticktext: [String(FIRST), String(LAST)],
+            tickfont: {size: 9}, showgrid: false, linecolor: "#bbb", fixedrange: true},
+    yaxis: {range: [LO, HI], tickvals: TICKV, ticktext: TICKT, tickfont: {size: 9}, gridcolor: K.grid,
+            zeroline: false, fixedrange: true}
+  };
+
+  const grid = document.getElementById("grid");
+  [WA].concat(counties).forEach(n => {                    // Washington first, then counties alphabetically
+    const card = document.createElement("div");
+    card.className = "card" + (n === WA ? " wa" : ""); card.tabIndex = 0; card.dataset.name = n;
+    card.innerHTML = "<h3>" + (n === WA ? n : short(n)) + '</h3><div class="mini"></div>';
+    grid.appendChild(card);
+    Plotly.newPlot(card.querySelector(".mini"), miniTraces(n), miniLayout, {staticPlot: true, displayModeBar: false});
+  });
+
+  // ---------- floating enlarged panel ----------
+  const panel = document.getElementById("panel");
+  let hideTimer = null, pinned = false, activeCard = null;
+
+  function fillPanel(n) {
+    const isWA = n === WA, c = colors(n), name = isWA ? WA : n;
+    document.getElementById("ptitle").textContent = name;
+    const dG = sub(gt(n, LAST), gt(WA, LAST));
+    document.getElementById("summary").innerHTML = LAST + ": <b>" + pct(gt(n, LAST)) + "</b> above and <b>" + pct(le(n, LAST)) +
+      "</b> at or below the threshold." + (isWA ? "" : " Washington: <b>" + pct(gt(WA, LAST)) + "</b> above. Difference: <b>" + signed(dG) + "</b>.");
+
+    const x = YEARS.map(String), neg = v => v == null ? null : -v;
+    const traces = [
+      {type: "bar", x: x, y: YEARS.map(y => gt(n, y)), name: short(n) + ": above 200% FPL", offsetgroup: "0", marker: {color: c.solid},
+       customdata: YEARS.map(y => signed(sub(gt(n, y), gt(WA, y)))),
+       hovertemplate: "<b>" + name + "</b><br>Above threshold: %{y:.1f}%" + (isWA ? "" : "<br>vs. Washington: %{customdata}") + "<extra></extra>"},
+      {type: "bar", x: x, y: YEARS.map(y => neg(le(n, y))), name: short(n) + ": at or below 200% FPL", offsetgroup: "0",
+       marker: {color: c.tint, line: {color: c.edge, width: 1.5}},
+       customdata: YEARS.map(y => [le(n, y), signed(sub(le(n, y), le(WA, y)))]),
+       hovertemplate: "<b>" + name + "</b><br>At or below threshold: %{customdata[0]:.1f}%" + (isWA ? "" : "<br>vs. Washington: %{customdata[1]}") + "<extra></extra>"}
+    ];
+    if (!isWA) {                                            // Washington's bars sit right next to the county's
+      traces.push({type: "bar", x: x, y: YEARS.map(y => gt(WA, y)), name: "Washington: above 200% FPL", offsetgroup: "wa",
+                   marker: {color: K.gray},
+                   hovertemplate: "<b>Washington (statewide)</b><br>Above threshold: %{y:.1f}%<extra></extra>"});
+      traces.push({type: "bar", x: x, y: YEARS.map(y => neg(le(WA, y))), name: "Washington: at or below 200% FPL", offsetgroup: "wa",
+                   customdata: YEARS.map(y => le(WA, y)), marker: {color: K.grayTint, line: {color: K.gray, width: 1.5}},
+                   hovertemplate: "<b>Washington (statewide)</b><br>At or below threshold: %{customdata:.1f}%<extra></extra>"});
+    }
+    Plotly.react("big", traces, {
+      height: 310, margin: {l: 56, r: 16, t: 8, b: 92}, paper_bgcolor: "#fff", plot_bgcolor: "#fff", font: FONT,
+      hovermode: "x unified", barmode: "group", bargap: 0.25, bargroupgap: 0.05, shapes: [midline],
+      xaxis: {title: {text: "Year"}, type: "category", showgrid: false, linecolor: "#bbb"},
+      yaxis: {title: {text: "% of food insecure persons"}, range: [LO, HI], tickvals: TICKV, ticktext: TICKT,
+              gridcolor: K.grid, zeroline: false},
+      legend: {orientation: "h", x: 0, y: -0.24, yanchor: "top", font: {size: 11}}
+    }, {displaylogo: false, responsive: true, displayModeBar: false});
+
+    const head = "<thead><tr><th></th>" + YEARS.map(y => "<th>" + y + "</th>").join("") + "</tr></thead>";
+    const row = (label, fn, cls) => "<tr><td>" + label + "</td>" + YEARS.map(y => "<td" + (cls ? ' class="' + cls + '"' : "") + ">" + fn(y) + "</td>").join("") + "</tr>";
+    let body;
+    if (isWA) {
+      body = row("Above 200% FPL", y => pct(gt(WA, y))) + row("At or below 200% FPL", y => pct(le(WA, y)));
+    } else {
+      body = row(short(n) + ": above", y => pct(gt(n, y))) + row("Washington: above", y => pct(gt(WA, y))) +
+             row("Difference", y => signed(sub(gt(n, y), gt(WA, y))), "diff") +
+             row(short(n) + ": at or below", y => pct(le(n, y))) + row("Washington: at or below", y => pct(le(WA, y))) +
+             row("Difference", y => signed(sub(le(n, y), le(WA, y))), "diff");
+    }
+    document.getElementById("tbl").innerHTML = "<table>" + head + "<tbody>" + body + "</tbody></table>";
+  }
+
+  function place(card) {
+    const W = panel.offsetWidth, H = panel.offsetHeight, r = card.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = r.right + 12;
+    if (left + W > vw - 8) left = r.left - W - 12;       // no room on the right: open to the left
+    if (left < 8) left = Math.max(8, Math.min(vw - W - 8, r.left));
+    let top = Math.max(8, Math.min(r.top - 20, vh - H - 8));
+    panel.style.left = left + "px"; panel.style.top = top + "px";
+  }
+  function show(card) {
+    if (activeCard) activeCard.classList.remove("active");
+    activeCard = card; card.classList.add("active");
+    panel.style.display = "block";                        // visible before plotting so Plotly can measure it
+    fillPanel(card.dataset.name); place(card);
+  }
+  function hide() {
+    pinned = false; panel.classList.remove("pinned"); panel.style.display = "none";
+    if (activeCard) activeCard.classList.remove("active"); activeCard = null;
+  }
+  function pin(card) {
+    pinned = true; panel.classList.add("pinned");
+    document.getElementById("hint").textContent = "Press Esc or click outside to close.";
+    show(card);
+  }
+  const unpinHint = () => { document.getElementById("hint").textContent = "Click the county to keep this open."; };
+
+  // Hover-to-enlarge only where a pointer can hover and the screen is wide enough; elsewhere tap/click opens it.
+  const canHover = () => window.matchMedia("(hover: hover) and (min-width: 700px)").matches;
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("mouseenter", () => { if (pinned || !canHover()) return; clearTimeout(hideTimer); unpinHint(); show(card); });
+    card.addEventListener("mouseleave", () => { if (!pinned && canHover()) hideTimer = setTimeout(hide, 300); });
+    card.addEventListener("focus", () => { if (!pinned && canHover()) { clearTimeout(hideTimer); unpinHint(); show(card); } });
+    card.addEventListener("click", e => { e.stopPropagation(); clearTimeout(hideTimer); pin(card); });
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(card); } });
+  });
+  panel.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  panel.addEventListener("mouseleave", () => { if (!pinned) hideTimer = setTimeout(hide, 300); });
+  panel.addEventListener("click", e => e.stopPropagation());
+  panel.querySelector(".close").addEventListener("click", hide);
+  document.addEventListener("click", () => { if (pinned) hide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  window.addEventListener("scroll", () => { if (activeCard && panel.style.display === "block") place(activeCard); }, {passive: true});
+})();
+</script>
+</body></html>
