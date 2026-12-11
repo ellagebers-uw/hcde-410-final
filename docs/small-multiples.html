@@ -8,8 +8,20 @@
   header { border-top: 6px solid #F47920; padding: 20px 24px 6px; max-width: 1280px; margin: 0 auto; }
   h1 { font-size: 24px; margin: 0 0 4px; color: #222; }
   .sub { margin: 0 0 8px; font-size: 14px; max-width: 900px; }
-  .nav { margin: 0 0 10px; font-size: 14px; }
-  .nav a { color: #1F3A5F; font-weight: bold; }
+  .topnav { display: flex; align-items: stretch; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid #ddd;
+            font-family: Arial, Helvetica, sans-serif; font-size: 14px; position: relative; z-index: 50; flex-wrap: wrap; }
+  .topnav a, .topnav .ddbtn { color: #1F3A5F; font-weight: bold; text-decoration: none; padding: 12px 14px; border: 0; background: none;
+            font: inherit; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; display: block; }
+  .topnav a:hover, .topnav .ddbtn:hover, .topnav .ddbtn:focus { background: #f6f6f6; }
+  .topnav a.current, .topnav .ddbtn.current { border-bottom-color: #F47920; color: #111; }
+  .topnav .dd { position: relative; }
+  .topnav .ddmenu { display: none; position: absolute; left: 0; top: 100%; min-width: 250px; background: #fff; border: 1px solid #ddd;
+            border-top: 0; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+  .topnav .ddmenu a { border-bottom: 0; border-left: 3px solid transparent; font-weight: normal; padding: 10px 14px; }
+  .topnav .ddmenu a.current { border-left-color: #F47920; font-weight: bold; }
+  .topnav .dd.open .ddmenu { display: block; }
+  @media (hover: hover) { .topnav .dd:hover .ddmenu { display: block; } }
+  .rq { margin: 0 0 6px; font-size: 14px; font-style: italic; color: #333; }
   .key { display: flex; gap: 22px; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
   .key span.sw { display: inline-block; width: 26px; height: 0; margin-right: 6px; vertical-align: middle; }
   main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
@@ -36,11 +48,39 @@
   .below { color: #1F3A5F; font-weight: bold; }
 </style></head>
 <body>
+<nav class="topnav" aria-label="Site menu">
+  <a href="index.html">County Explorer</a>
+  <div class="dd">
+    <button type="button" class="ddbtn" aria-haspopup="true" aria-expanded="false">Small Multiples &#9662;</button>
+    <div class="ddmenu">
+      <a href="small-multiples.html">Overall food insecurity rate</a>
+      <a href="snap-small-multiples.html">SNAP threshold (eligible share)</a>
+      <a href="cost-small-multiples.html">Cost per meal</a>
+    </div>
+  </div>
+  <a href="correlation.html">Correlation</a>
+</nav>
+<script>
+(function () {
+  var f = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".topnav a").forEach(function (a) {
+    if (a.getAttribute("href") === f) {
+      a.classList.add("current"); a.setAttribute("aria-current", "page");
+      var d = a.closest(".dd"); if (d) d.querySelector(".ddbtn").classList.add("current");
+    }
+  });
+  var dd = document.querySelector(".topnav .dd"), b = dd.querySelector(".ddbtn");
+  function close() { dd.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }
+  b.addEventListener("click", function (e) { e.stopPropagation(); var o = dd.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); });
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+</script>
 <header>
   <h1>Overall Food Insecurity Rate: All Washington Counties</h1>
+  <p class="rq">Research question: How has food insecurity changed over time on the county level in Washington from 2018–2024?</p>
   <p class="sub">Hover over a county to enlarge it, or click to keep it open (press Esc or click outside to close).
      The enlarged view shows how far each year sits above or below Washington statewide.</p>
-  <p class="nav"><a href="index.html">&larr; Back to the County Explorer</a> &nbsp;&middot;&nbsp; <a href="snap-small-multiples.html">SNAP threshold: all 39 counties &rarr;</a></p>
   <div class="key">
     <div><span class="sw" style="border-top:3px solid #F47920"></span>County</div>
     <div><span class="sw" style="border-top:2px dashed #7A7A7A"></span>Washington statewide</div>
