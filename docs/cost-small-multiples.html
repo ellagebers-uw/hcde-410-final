@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost per Meal: All Washington Counties</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; color: #4A4A4A; margin: 0; background: #fff; }
+  .topnav { display: flex; align-items: stretch; gap: 4px; padding: 0 16px; background: #fff; border-bottom: 1px solid #ddd;
+            font-family: Arial, Helvetica, sans-serif; font-size: 14px; position: relative; z-index: 50; flex-wrap: wrap; }
+  .topnav a, .topnav .ddbtn { color: #1F3A5F; font-weight: bold; text-decoration: none; padding: 12px 14px; border: 0; background: none;
+            font: inherit; font-weight: bold; cursor: pointer; border-bottom: 3px solid transparent; display: block; }
+  .topnav a:hover, .topnav .ddbtn:hover, .topnav .ddbtn:focus { background: #f6f6f6; }
+  .topnav a.current, .topnav .ddbtn.current { border-bottom-color: #F47920; color: #111; }
+  .topnav .dd { position: relative; }
+  .topnav .ddmenu { display: none; position: absolute; left: 0; top: 100%; min-width: 250px; background: #fff; border: 1px solid #ddd;
+            border-top: 0; box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+  .topnav .ddmenu a { border-bottom: 0; border-left: 3px solid transparent; font-weight: normal; padding: 10px 14px; }
+  .topnav .ddmenu a.current { border-left-color: #F47920; font-weight: bold; }
+  .topnav .dd.open .ddmenu { display: block; }
+  @media (hover: hover) { .topnav .dd:hover .ddmenu { display: block; } }
+  header { border-top: 6px solid #F47920; padding: 20px 24px 6px; max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; color: #222; }
+  .rq { margin: 0 0 6px; font-size: 14px; font-style: italic; color: #333; }
+  .sub { margin: 0 0 8px; font-size: 14px; max-width: 950px; }
+  .key { display: flex; gap: 22px; align-items: center; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+  .key span.sw { display: inline-block; width: 26px; height: 0; margin-right: 6px; vertical-align: middle; }
+  main { max-width: 1280px; margin: 0 auto; padding: 8px 24px 40px; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 12px; }
+  .card { border: 1px solid #eee; border-radius: 6px; padding: 6px 6px 0; cursor: pointer; background: #fff; outline: none; }
+  .card:hover, .card:focus, .card.active { border-color: #F47920; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+  .card h3 { margin: 0; font-size: 13px; color: #1F3A5F; }
+  .mini { height: 140px; }
+  .note { font-size: 13px; margin: 22px 0 0; max-width: 950px; }
+  #panel { position: fixed; z-index: 20; display: none; width: 590px; max-width: calc(100vw - 16px); background: #fff;
+           border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.28); padding: 12px 14px 12px; box-sizing: border-box; }
+  #panel h2 { margin: 0 28px 2px 0; font-size: 18px; color: #1F3A5F; }
+  #panel .close { position: absolute; top: 6px; right: 10px; border: 0; background: none; font-size: 22px; line-height: 1;
+                  cursor: pointer; color: #666; display: none; }
+  #panel.pinned .close { display: block; }
+  #panel .hint { font-size: 11px; color: #888; margin: 0 0 4px; }
+  #summary { font-size: 14px; margin: 4px 0 2px; }
+  #big { width: 100%; height: 290px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 4px; }
+  th, td { padding: 4px 3px; text-align: right; border-top: 1px solid #eee; }
+  th:first-child, td:first-child { text-align: left; font-weight: bold; white-space: nowrap; }
+  thead th { border-top: 0; color: #222; }
+  .above { color: #B8500A; font-weight: bold; }
+  .below { color: #1F3A5F; font-weight: bold; }
+</style></head>
+<body>
+<nav class="topnav" aria-label="Site menu">
+  <a href="index.html">County Explorer</a>
+  <div class="dd">
+    <button type="button" class="ddbtn" aria-haspopup="true" aria-expanded="false">Small Multiples &#9662;</button>
+    <div class="ddmenu">
+      <a href="small-multiples.html">Overall food insecurity rate</a>
+      <a href="snap-small-multiples.html">SNAP threshold (eligible share)</a>
+      <a href="cost-small-multiples.html">Cost per meal</a>
+    </div>
+  </div>
+  <a href="correlation.html">Correlation</a>
+</nav>
+<script>
+(function () {
+  var f = location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".topnav a").forEach(function (a) {
+    if (a.getAttribute("href") === f) {
+      a.classList.add("current"); a.setAttribute("aria-current", "page");
+      var d = a.closest(".dd"); if (d) d.querySelector(".ddbtn").classList.add("current");
+    }
+  });
+  var dd = document.querySelector(".topnav .dd"), b = dd.querySelector(".ddbtn");
+  function close() { dd.classList.remove("open"); b.setAttribute("aria-expanded", "false"); }
+  b.addEventListener("click", function (e) { e.stopPropagation(); var o = dd.classList.toggle("open"); b.setAttribute("aria-expanded", String(o)); });
+  document.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+</script>
+<header>
+  <h1>Cost per Meal: All Washington Counties</h1>
+  <p class="rq">Research question: How has the average county meal cost changed over time?</p>
+  <p class="sub">Hover over a county to enlarge it, or click to keep it open (press Esc or click outside to close).
+     The enlarged view shows how far each year sits above or below Washington statewide.</p>
+  <div class="key">
+    <div><span class="sw" style="border-top:3px solid #F47920"></span>County</div>
+    <div><span class="sw" style="border-top:2px dashed #7A7A7A"></span>Washington statewide</div>
+  </div>
+</header>
+<main>
+  <div id="grid"></div>
+  <p class="note">Due to a change in methodology, local meal cost and food budget shortfall estimates for 2023 and 2024 are not directly comparable to estimates from previous years, so they are not shown. Labels show each county's 2018 and 2022 values. All panels share the same scale. Difference = county cost per meal minus the Washington statewide cost, in dollars. A triangle at the top of a panel marks a value above the $6 scale: Pacific County, 2020 ($10.61).</p>
+</main>
+<div id="panel" role="dialog" aria-label="County detail">
+  <button class="close" aria-label="Close">&times;</button>
+  <h2 id="ptitle"></h2>
+  <div id="summary"></div>
+  <div id="big"></div>
+  <div id="tbl"></div>
+  <p class="hint" id="hint">Click the county to keep this open.</p>
+</div>
+<script>
+(function () {
+  const DATA = [{"County":"Adams County","Year":2018,"Cost":3.13},{"County":"Adams County","Year":2019,"Cost":3.08},{"County":"Adams County","Year":2020,"Cost":3.18},{"County":"Adams County","Year":2021,"Cost":3.25},{"County":"Adams County","Year":2022,"Cost":3.52},{"County":"Asotin County","Year":2018,"Cost":3.04},{"County":"Asotin County","Year":2019,"Cost":2.99},{"County":"Asotin County","Year":2020,"Cost":3.09},{"County":"Asotin County","Year":2021,"Cost":3.7},{"County":"Asotin County","Year":2022,"Cost":4.04},{"County":"Benton County","Year":2018,"Cost":3.1},{"County":"Benton County","Year":2019,"Cost":3.07},{"County":"Benton County","Year":2020,"Cost":3.44},{"County":"Benton County","Year":2021,"Cost":3.9},{"County":"Benton County","Year":2022,"Cost":4.31},{"County":"Chelan County","Year":2018,"Cost":3.58},{"County":"Chelan County","Year":2019,"Cost":3.51},{"County":"Chelan County","Year":2020,"Cost":3.6},{"County":"Chelan County","Year":2021,"Cost":3.94},{"County":"Chelan County","Year":2022,"Cost":4.29},{"County":"Clallam County","Year":2018,"Cost":3.31},{"County":"Clallam County","Year":2019,"Cost":3.26},{"County":"Clallam County","Year":2020,"Cost":3.47},{"County":"Clallam County","Year":2021,"Cost":4.06},{"County":"Clallam County","Year":2022,"Cost":4.43},{"County":"Clark County","Year":2018,"Cost":3.31},{"County":"Clark County","Year":2019,"Cost":3.31},{"County":"Clark County","Year":2020,"Cost":3.61},{"County":"Clark County","Year":2021,"Cost":4.03},{"County":"Clark County","Year":2022,"Cost":4.5},{"County":"Columbia County","Year":2018,"Cost":3.12},{"County":"Columbia County","Year":2019,"Cost":3.07},{"County":"Columbia County","Year":2020,"Cost":3.31},{"County":"Columbia County","Year":2021,"Cost":3.82},{"County":"Columbia County","Year":2022,"Cost":4.19},{"County":"Cowlitz County","Year":2018,"Cost":3.09},{"County":"Cowlitz County","Year":2019,"Cost":3.13},{"County":"Cowlitz County","Year":2020,"Cost":3.33},{"County":"Cowlitz County","Year":2021,"Cost":3.79},{"County":"Cowlitz County","Year":2022,"Cost":4.21},{"County":"Douglas County","Year":2018,"Cost":3.19},{"County":"Douglas County","Year":2019,"Cost":3.18},{"County":"Douglas County","Year":2020,"Cost":3.41},{"County":"Douglas County","Year":2021,"Cost":3.92},{"County":"Douglas County","Year":2022,"Cost":4.27},{"County":"Ferry County","Year":2018,"Cost":3.16},{"County":"Ferry County","Year":2019,"Cost":3.18},{"County":"Ferry County","Year":2020,"Cost":3.18},{"County":"Ferry County","Year":2021,"Cost":3.64},{"County":"Ferry County","Year":2022,"Cost":3.99},{"County":"Franklin County","Year":2018,"Cost":3.02},{"County":"Franklin County","Year":2019,"Cost":2.99},{"County":"Franklin County","Year":2020,"Cost":3.09},{"County":"Franklin County","Year":2021,"Cost":3.51},{"County":"Franklin County","Year":2022,"Cost":3.86},{"County":"Garfield County","Year":2018,"Cost":3.13},{"County":"Garfield County","Year":2019,"Cost":3.06},{"County":"Garfield County","Year":2020,"Cost":3.09},{"County":"Garfield County","Year":2021,"Cost":3.7},{"County":"Garfield County","Year":2022,"Cost":4.04},{"County":"Grant County","Year":2018,"Cost":3.0},{"County":"Grant County","Year":2019,"Cost":2.94},{"County":"Grant County","Year":2020,"Cost":3.18},{"County":"Grant County","Year":2021,"Cost":3.69},{"County":"Grant County","Year":2022,"Cost":3.96},{"County":"Grays Harbor County","Year":2018,"Cost":3.45},{"County":"Grays Harbor County","Year":2019,"Cost":3.47},{"County":"Grays Harbor County","Year":2020,"Cost":3.28},{"County":"Grays Harbor County","Year":2021,"Cost":3.78},{"County":"Grays Harbor County","Year":2022,"Cost":4.09},{"County":"Island County","Year":2018,"Cost":3.83},{"County":"Island County","Year":2019,"Cost":4.0},{"County":"Island County","Year":2020,"Cost":4.06},{"County":"Island County","Year":2021,"Cost":4.43},{"County":"Island County","Year":2022,"Cost":4.82},{"County":"Jefferson County","Year":2018,"Cost":4.46},{"County":"Jefferson County","Year":2019,"Cost":4.66},{"County":"Jefferson County","Year":2020,"Cost":4.52},{"County":"Jefferson County","Year":2021,"Cost":4.71},{"County":"Jefferson County","Year":2022,"Cost":5.16},{"County":"King County","Year":2018,"Cost":3.86},{"County":"King County","Year":2019,"Cost":3.9},{"County":"King County","Year":2020,"Cost":4.21},{"County":"King County","Year":2021,"Cost":4.51},{"County":"King County","Year":2022,"Cost":5.01},{"County":"Kitsap County","Year":2018,"Cost":3.44},{"County":"Kitsap County","Year":2019,"Cost":3.45},{"County":"Kitsap County","Year":2020,"Cost":3.69},{"County":"Kitsap County","Year":2021,"Cost":4.1},{"County":"Kitsap County","Year":2022,"Cost":4.5},{"County":"Kittitas County","Year":2018,"Cost":3.99},{"County":"Kittitas County","Year":2019,"Cost":4.18},{"County":"Kittitas County","Year":2020,"Cost":4.13},{"County":"Kittitas County","Year":2021,"Cost":4.27},{"County":"Kittitas County","Year":2022,"Cost":4.67},{"County":"Klickitat County","Year":2018,"Cost":5.28},{"County":"Klickitat County","Year":2019,"Cost":5.26},{"County":"Klickitat County","Year":2020,"Cost":3.58},{"County":"Klickitat County","Year":2021,"Cost":3.77},{"County":"Klickitat County","Year":2022,"Cost":4.18},{"County":"Lewis County","Year":2018,"Cost":3.29},{"County":"Lewis County","Year":2019,"Cost":3.17},{"County":"Lewis County","Year":2020,"Cost":3.26},{"County":"Lewis County","Year":2021,"Cost":3.76},{"County":"Lewis County","Year":2022,"Cost":4.13},{"County":"Lincoln County","Year":2018,"Cost":3.18},{"County":"Lincoln County","Year":2019,"Cost":3.13},{"County":"Lincoln County","Year":2020,"Cost":3.49},{"County":"Lincoln County","Year":2021,"Cost":3.92},{"County":"Lincoln County","Year":2022,"Cost":4.33},{"County":"Mason County","Year":2018,"Cost":3.36},{"County":"Mason County","Year":2019,"Cost":3.39},{"County":"Mason County","Year":2020,"Cost":3.45},{"County":"Mason County","Year":2021,"Cost":3.87},{"County":"Mason County","Year":2022,"Cost":4.27},{"County":"Okanogan County","Year":2018,"Cost":3.03},{"County":"Okanogan County","Year":2019,"Cost":3.08},{"County":"Okanogan County","Year":2020,"Cost":3.01},{"County":"Okanogan County","Year":2021,"Cost":3.44},{"County":"Okanogan County","Year":2022,"Cost":3.73},{"County":"Pacific County","Year":2018,"Cost":4.87},{"County":"Pacific County","Year":2019,"Cost":4.7},{"County":"Pacific County","Year":2020,"Cost":10.61},{"County":"Pacific County","Year":2021,"Cost":3.59},{"County":"Pacific County","Year":2022,"Cost":4.05},{"County":"Pend Oreille County","Year":2018,"Cost":3.17},{"County":"Pend Oreille County","Year":2019,"Cost":3.15},{"County":"Pend Oreille County","Year":2020,"Cost":3.23},{"County":"Pend Oreille County","Year":2021,"Cost":3.65},{"County":"Pend Oreille County","Year":2022,"Cost":4.04},{"County":"Pierce County","Year":2018,"Cost":3.39},{"County":"Pierce County","Year":2019,"Cost":3.4},{"County":"Pierce County","Year":2020,"Cost":3.69},{"County":"Pierce County","Year":2021,"Cost":4.11},{"County":"Pierce County","Year":2022,"Cost":4.54},{"County":"San Juan County","Year":2018,"Cost":3.49},{"County":"San Juan County","Year":2019,"Cost":3.5},{"County":"San Juan County","Year":2020,"Cost":4.06},{"County":"San Juan County","Year":2021,"Cost":4.54},{"County":"San Juan County","Year":2022,"Cost":4.94},{"County":"Skagit County","Year":2018,"Cost":3.37},{"County":"Skagit County","Year":2019,"Cost":3.37},{"County":"Skagit County","Year":2020,"Cost":3.55},{"County":"Skagit County","Year":2021,"Cost":4.09},{"County":"Skagit County","Year":2022,"Cost":4.46},{"County":"Skamania County","Year":2018,"Cost":3.34},{"County":"Skamania County","Year":2019,"Cost":3.36},{"County":"Skamania County","Year":2020,"Cost":3.6},{"County":"Skamania County","Year":2021,"Cost":4.04},{"County":"Skamania County","Year":2022,"Cost":4.49},{"County":"Snohomish County","Year":2018,"Cost":3.51},{"County":"Snohomish County","Year":2019,"Cost":3.53},{"County":"Snohomish County","Year":2020,"Cost":3.8},{"County":"Snohomish County","Year":2021,"Cost":4.23},{"County":"Snohomish County","Year":2022,"Cost":4.62},{"County":"Spokane County","Year":2018,"Cost":3.17},{"County":"Spokane County","Year":2019,"Cost":3.16},{"County":"Spokane County","Year":2020,"Cost":3.49},{"County":"Spokane County","Year":2021,"Cost":3.92},{"County":"Spokane County","Year":2022,"Cost":4.33},{"County":"Stevens County","Year":2018,"Cost":3.17},{"County":"Stevens County","Year":2019,"Cost":3.12},{"County":"Stevens County","Year":2020,"Cost":3.18},{"County":"Stevens County","Year":2021,"Cost":3.64},{"County":"Stevens County","Year":2022,"Cost":3.99},{"County":"Thurston County","Year":2018,"Cost":3.35},{"County":"Thurston County","Year":2019,"Cost":3.33},{"County":"Thurston County","Year":2020,"Cost":3.63},{"County":"Thurston County","Year":2021,"Cost":4.12},{"County":"Thurston County","Year":2022,"Cost":4.5},{"County":"Wahkiakum County","Year":2018,"Cost":3.23},{"County":"Wahkiakum County","Year":2019,"Cost":3.22},{"County":"Wahkiakum County","Year":2020,"Cost":3.33},{"County":"Wahkiakum County","Year":2021,"Cost":3.79},{"County":"Wahkiakum County","Year":2022,"Cost":4.21},{"County":"Walla Walla County","Year":2018,"Cost":3.46},{"County":"Walla Walla County","Year":2019,"Cost":3.38},{"County":"Walla Walla County","Year":2020,"Cost":3.31},{"County":"Walla Walla County","Year":2021,"Cost":3.82},{"County":"Walla Walla County","Year":2022,"Cost":4.19},{"County":"Whatcom County","Year":2018,"Cost":3.56},{"County":"Whatcom County","Year":2019,"Cost":3.61},{"County":"Whatcom County","Year":2020,"Cost":4.06},{"County":"Whatcom County","Year":2021,"Cost":4.54},{"County":"Whatcom County","Year":2022,"Cost":4.94},{"County":"Whitman County","Year":2018,"Cost":3.62},{"County":"Whitman County","Year":2019,"Cost":3.48},{"County":"Whitman County","Year":2020,"Cost":3.48},{"County":"Whitman County","Year":2021,"Cost":4.0},{"County":"Whitman County","Year":2022,"Cost":4.34},{"County":"Yakima County","Year":2018,"Cost":3.0},{"County":"Yakima County","Year":2019,"Cost":2.99},{"County":"Yakima County","Year":2020,"Cost":3.24},{"County":"Yakima County","Year":2021,"Cost":3.64},{"County":"Yakima County","Year":2022,"Cost":4.01}], STATE_ROWS = [{"Year":2018,"Cost":3.22},{"Year":2019,"Cost":3.21},{"Year":2020,"Cost":3.47},{"Year":2021,"Cost":3.85},{"Year":2022,"Cost":4.28}], K = {"orange": "#F47920", "navy": "#1F3A5F", "gray": "#7A7A7A", "darkOrange": "#B8500A", "text": "#4A4A4A", "grid": "#E6E6E6", "font": "Arial, Helvetica, sans-serif", "years": [2018, 2019, 2020, 2021, 2022], "ymax": 6.0};
+  const YEARS = K.years, FIRST = YEARS[0], LAST = YEARS[YEARS.length - 1], YMAX = K.ymax;
+
+  const byCounty = {}; DATA.forEach(r => { (byCounty[r.County] = byCounty[r.County] || {})[r.Year] = r; });
+  const counties = Object.keys(byCounty).sort();
+  const STATE = {}; STATE_ROWS.forEach(r => { STATE[r.Year] = r; });
+  const cost = (c, y) => { const r = (byCounty[c] || {})[y]; return r && r.Cost != null ? r.Cost : null; };
+  const wa = y => STATE[y] && STATE[y].Cost != null ? STATE[y].Cost : null;
+  const short = c => c.replace(" County", "");
+
+  function signed(d) {
+    if (d == null) return "N/A";
+    const r = Math.round(d * 100) / 100;
+    return (r >= 0 ? "+$" : "−$") + Math.abs(r).toFixed(2);
+  }
+  const diff = (c, y) => (cost(c, y) == null || wa(y) == null) ? null : cost(c, y) - wa(y);
+  const cls = d => d == null ? "" : (Math.round(d * 100) / 100 >= 0 ? "above" : "below");
+  const money = v => v == null ? "N/A" : "$" + v.toFixed(2);
+  const FONT = {family: K.font, color: K.text};
+
+  // ---------- small panels: one shared scale, values above it are marked with a triangle ----------
+  const clip = v => v == null ? null : Math.min(v, YMAX);
+  function miniTraces(c) {
+    const vals = YEARS.map(y => cost(c, y));
+    const ok = YEARS.filter(y => cost(c, y) != null && cost(c, y) <= YMAX), over = YEARS.filter(y => cost(c, y) != null && cost(c, y) > YMAX);
+    const ends = ok.length ? Array.from(new Set([ok[0], ok[ok.length - 1]])) : [];
+    const tr = [
+      {type: "scatter", mode: "lines", x: YEARS, y: YEARS.map(wa), line: {color: K.gray, width: 1.4, dash: "dash"}, hoverinfo: "skip"},
+      {type: "scatter", mode: "lines", x: YEARS, y: vals.map(clip), line: {color: K.orange, width: 1.6, dash: "dot"}, hoverinfo: "skip"},
+      {type: "scatter", mode: "lines+markers", x: YEARS, y: vals.map(v => v != null && v <= YMAX ? v : null),
+       line: {color: K.orange, width: 2.4}, marker: {size: 4.5}, connectgaps: false, hoverinfo: "skip"},
+      {type: "scatter", mode: "text", x: ends, y: ends.map(y => cost(c, y)), cliponaxis: false, hoverinfo: "skip",
+       text: ends.map(y => "<b>" + money(cost(c, y)) + "</b>"),
+       textposition: ends.map(y => (wa(y) != null && cost(c, y) < wa(y)) ? "bottom center" : "top center"),
+       textfont: {size: 10, color: K.navy}}
+    ];
+    if (over.length) tr.push({type: "scatter", mode: "markers+text", x: over, y: over.map(() => YMAX), cliponaxis: false, hoverinfo: "skip",
+       marker: {symbol: "triangle-up", size: 9, color: K.orange}, text: over.map(y => "<b>" + money(cost(c, y)) + "</b>"),
+       textposition: "top center", textfont: {size: 10, color: K.darkOrange}});
+    return tr;
+  }
+  const miniLayout = {
+    height: 140, margin: {l: 36, r: 8, t: 14, b: 22}, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+    font: FONT, showlegend: false,
+    xaxis: {range: [FIRST - 0.6, LAST + 0.6], tickvals: [FIRST, LAST], ticktext: [String(FIRST), String(LAST)],
+            tickfont: {size: 9}, showgrid: false, linecolor: "#bbb", fixedrange: true},
+    yaxis: {range: [0, YMAX + 0.35], tickvals: [0, 2, 4, 6].filter(v => v <= YMAX), tickprefix: "$", tickfont: {size: 9},
+            gridcolor: K.grid, zeroline: false, fixedrange: true}
+  };
+
+  const grid = document.getElementById("grid");
+  counties.forEach(c => {
+    const card = document.createElement("div");
+    card.className = "card"; card.tabIndex = 0; card.dataset.county = c;
+    card.innerHTML = '<h3>' + short(c) + '</h3><div class="mini"></div>';
+    grid.appendChild(card);
+    Plotly.newPlot(card.querySelector(".mini"), miniTraces(c), miniLayout, {staticPlot: true, displayModeBar: false});
+  });
+
+  // ---------- floating enlarged panel (own scale, so off-scale values are shown in full) ----------
+  const panel = document.getElementById("panel");
+  let hideTimer = null, pinned = false, activeCard = null;
+
+  function fillPanel(c) {
+    document.getElementById("ptitle").textContent = c;
+    const d = diff(c, LAST), w = wa(LAST);
+    document.getElementById("summary").innerHTML = d == null ? "" :
+      LAST + ": <b>" + money(cost(c, LAST)) + "</b> vs. Washington <b>" + money(w) + "</b> &rarr; <span class='" + cls(d) + "'>" +
+      signed(d).replace("+", "").replace("−", "") + (Math.round(d * 100) / 100 >= 0 ? " above" : " below") + " Washington</span>";
+
+    const x = YEARS.map(String), all = YEARS.map(y => cost(c, y)).concat(YEARS.map(wa)).filter(v => v != null);
+    const top = Math.max(YMAX, Math.ceil((Math.max.apply(null, all) + 0.3) * 2) / 2);
+    const cd = YEARS.map(y => signed(diff(c, y)));
+    Plotly.react("big", [
+      {type: "scatter", mode: "lines+markers", x: x, y: YEARS.map(wa), name: "Washington (statewide)",
+       line: {color: K.gray, width: 2.5, dash: "dash"}, marker: {size: 6, color: K.gray},
+       hovertemplate: "<b>Washington (statewide)</b><br>Cost per meal: $%{y:.2f}<extra></extra>"},
+      {type: "scatter", mode: "lines+markers", x: x, y: YEARS.map(y => cost(c, y)), name: c, customdata: cd,
+       line: {color: K.orange, width: 3}, marker: {size: 9}, connectgaps: false,
+       hovertemplate: "<b>" + c + "</b><br>Cost per meal: $%{y:.2f}<br>vs. Washington: %{customdata}<extra></extra>"}
+    ], {
+      height: 290, margin: {l: 56, r: 16, t: 8, b: 56}, paper_bgcolor: "#fff", plot_bgcolor: "#fff", font: FONT,
+      hovermode: "x unified",
+      xaxis: {title: {text: "Year"}, type: "category", showgrid: false, linecolor: "#bbb"},
+      yaxis: {title: {text: "Cost per meal"}, range: [0, top], tickprefix: "$", tickformat: ".2f", gridcolor: K.grid, zeroline: false},
+      legend: {orientation: "h", x: 0, y: -0.28, yanchor: "top"}
+    }, {displaylogo: false, responsive: true, displayModeBar: false});
+
+    const head = "<thead><tr><th></th>" + YEARS.map(y => "<th>" + y + "</th>").join("") + "</tr></thead>";
+    const r1 = "<tr><td>" + short(c) + "</td>" + YEARS.map(y => "<td>" + money(cost(c, y)) + "</td>").join("") + "</tr>";
+    const r2 = "<tr><td>Washington</td>" + YEARS.map(y => "<td>" + money(wa(y)) + "</td>").join("") + "</tr>";
+    const r3 = "<tr><td>Difference</td>" + YEARS.map(y => "<td class='" + cls(diff(c, y)) + "'>" + signed(diff(c, y)) + "</td>").join("") + "</tr>";
+    document.getElementById("tbl").innerHTML = "<table>" + head + "<tbody>" + r1 + r2 + r3 + "</tbody></table>";
+  }
+
+  function place(card) {
+    const W = panel.offsetWidth, H = panel.offsetHeight, r = card.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    let left = r.right + 12;
+    if (left + W > vw - 8) left = r.left - W - 12;       // no room on the right: open to the left
+    if (left < 8) left = Math.max(8, Math.min(vw - W - 8, r.left));
+    const top = Math.max(8, Math.min(r.top - 20, vh - H - 8));
+    panel.style.left = left + "px"; panel.style.top = top + "px";
+  }
+  function show(card) {
+    if (activeCard) activeCard.classList.remove("active");
+    activeCard = card; card.classList.add("active");
+    panel.style.display = "block";                        // visible before plotting so Plotly can measure it
+    fillPanel(card.dataset.county); place(card);
+  }
+  function hide() {
+    pinned = false; panel.classList.remove("pinned"); panel.style.display = "none";
+    if (activeCard) activeCard.classList.remove("active"); activeCard = null;
+  }
+  function pin(card) {
+    pinned = true; panel.classList.add("pinned");
+    document.getElementById("hint").textContent = "Press Esc or click outside to close.";
+    show(card);
+  }
+  const unpinHint = () => { document.getElementById("hint").textContent = "Click the county to keep this open."; };
+
+  // Hover-to-enlarge only where a pointer can hover and the screen is wide enough; elsewhere tap/click opens it.
+  const canHover = () => window.matchMedia("(hover: hover) and (min-width: 700px)").matches;
+  grid.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("mouseenter", () => { if (pinned || !canHover()) return; clearTimeout(hideTimer); unpinHint(); show(card); });
+    card.addEventListener("mouseleave", () => { if (!pinned && canHover()) hideTimer = setTimeout(hide, 300); });
+    card.addEventListener("focus", () => { if (!pinned && canHover()) { clearTimeout(hideTimer); unpinHint(); show(card); } });
+    card.addEventListener("click", e => { e.stopPropagation(); clearTimeout(hideTimer); pin(card); });
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(card); } });
+  });
+  panel.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  panel.addEventListener("mouseleave", () => { if (!pinned) hideTimer = setTimeout(hide, 300); });
+  panel.addEventListener("click", e => e.stopPropagation());
+  panel.querySelector(".close").addEventListener("click", hide);
+  document.addEventListener("click", () => { if (pinned) hide(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  window.addEventListener("scroll", () => { if (activeCard && panel.style.display === "block") place(activeCard); }, {passive: true});
+})();
+</script>
+</body></html>
